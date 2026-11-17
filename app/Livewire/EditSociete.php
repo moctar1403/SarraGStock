@@ -101,12 +101,12 @@ class EditSociete extends Component
             );
 
             return redirect()
-                ->route('configs.societe')
+                ->route('configs.societe.index')
                 ->with('success', __('Informations modifiées avec succès'));
 
         } catch (\Exception $e) {
             return redirect()
-                ->route('configs.societe')
+                ->route('configs.societe.index')
                 ->with('danger', 'Un problème est rencontré: ' . $e->getMessage());
         }
     }

@@ -1,8 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
-        {{-- <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Liste des configurations') }}
-        </h2> --}}
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center mb-2">
+            {{ __('Traçabilité') }}
+        </h2>
+        @include('navs.nav_operations')
     </x-slot>
 
     <div class="py-12">

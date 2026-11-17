@@ -1,7 +1,7 @@
 <div class="mt-5">
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
         {{-- En-tête avec titre, recherche et bouton d'ajout --}}
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight mb-4">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center mb-4">
             {{ __('Liste des Monnaies') }}
         </h2>
         

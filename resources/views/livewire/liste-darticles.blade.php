@@ -12,11 +12,21 @@
         </div>
         
         {{-- Actions principales --}}
-        @can('create article')
+        @can('create darticle')
             <div class="flex flex-wrap gap-2 p-2">
                 @include('partials.bouton_ajouter', [
                     'url' => route('darticles.create'),
                     'texte' => __('Ajouter un article de détail'),
+                    'couleur' => 'blue',
+                    'icone' => false,
+                ])
+            </div>
+        @endcan
+        @can('view darticle')
+            <div class="flex flex-wrap gap-2 p-2">
+                @include('partials.bouton_ajouter', [
+                    'url' => route('darticles.listedetails.operation'),
+                    'texte' => __('Liste des opérations de détail'),
                     'couleur' => 'blue',
                     'icone' => false,
                 ])

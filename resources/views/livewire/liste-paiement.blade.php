@@ -12,14 +12,14 @@
             
             {{-- Bouton d'ajout --}}
             @include('partials.bouton_ajouter', [
-                'url' => route('paiements.create'),
+                'url' => route('tiers.clients.paiements.create'),
                 'texte' => __('Nouveau paiement'),
                 'couleur' => 'blue',
                 'icone' => true,
             ])
         </div>
 
-        {{-- Tableau des paiements --}}
+        {{-- Tableau des clients.paiements.--}}
         <div class="flex flex-col">
             <div class="overflow-x-auto">
                 <div class="py-4 inline-block min-w-full">

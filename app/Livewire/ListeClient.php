@@ -24,31 +24,31 @@ class ListeClient extends Component
     {
         // Vérification de la permission
         if (!Gate::allows('delete client')) {
-            return redirect()->route('clients.index')->with('danger', __("Vous n'avez pas la permission de suppression"));
+            return redirect()->route('tiers.clients.index')->with('danger', __("Vous n'avez pas la permission de suppression"));
         }
 
         $client = Client::where('id', '=', $this->deleteId)->first();
         
         if (!$client) {
-            return redirect()->route('clients.index')->with('danger', __("Client introuvable."));
+            return redirect()->route('tiers.clients.index')->with('danger', __("Client introuvable."));
         }
 
         // 1. Vérification des ventes en cours
         $vente = Vente::where('ve_client', $client->id)->first();
         if ($vente) {
-            return redirect()->route('clients.index')->with('danger', __("Client n'est pas supprimé car il a des ventes en cours, voir la liste des ventes"));
+            return redirect()->route('tiers.clients.index')->with('danger', __("Client n'est pas supprimé car il a des ventes en cours, voir la liste des ventes"));
         }
 
         // 2. Vérification des paiements en cours
         $paiement = Payement::where('client_id', $client->id)->first();
         if ($paiement) {
-            return redirect()->route('clients.index')->with('danger', __("Client n'est pas supprimé car il a des paiements en cours, voir la liste des paiements"));
+            return redirect()->route('tiers.clients.index')->with('danger', __("Client n'est pas supprimé car il a des paiements en cours, voir la liste des paiements"));
         }
 
         // 3. NOUVEAU : Vérification des remboursements
         $remboursement = Remboursement::where('client_id', $client->id)->first();
         if ($remboursement) {
-            return redirect()->route('clients.index')->with('danger', __("Client n'est pas supprimé car il a un historique de remboursement"));
+            return redirect()->route('tiers.clients.index')->with('danger', __("Client n'est pas supprimé car il a un historique de remboursement"));
         }
 
         // Si tout est bon, on supprime
@@ -61,7 +61,7 @@ class ListeClient extends Component
         $model = "App\Models\Client";
         trace($data, $model);
         
-        return redirect()->route('clients.index')->with('success', __('Client supprimé'));
+        return redirect()->route('tiers.clients.index')->with('success', __('Client supprimé'));
     }
     
     public function render()

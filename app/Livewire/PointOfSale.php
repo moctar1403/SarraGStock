@@ -21,7 +21,7 @@ class PointOfSale extends Component
 {
     public $caisse;
     public $panier = []; 
-    public $type_vente = 'resto'; 
+    public $type_vente = 'hors_stock'; // <-- Modifié ici
     public $code_barre = ''; 
 
     public $paiement_id = '0';
@@ -29,9 +29,6 @@ class PointOfSale extends Component
     public $client;
     public $meth_credit = '';
     public $type_paiement;
-
-    // NOUVEAU : Pour la recherche rapide du client
-    public $recherche_client = '';
 
     public $total_vente = 0;
     public $compteur_remise = 0;
@@ -50,34 +47,6 @@ class PointOfSale extends Component
         $this->meth_credit = Methode::where('meth_nom', 'like', '%credit%')->first();
     }
 
-    // NOUVEAU : Recherche du client
-    public function updateClientBySearch()
-    {
-        if (empty($this->recherche_client)) {
-            return;
-        }
-
-        $client = Client::where('cli_tel', $this->recherche_client)
-            ->orWhere('cli_email', $this->recherche_client)
-            ->first();
-
-        if ($client) {
-            $this->client_id = $client->id;
-            $this->client = $client;
-        } else {
-            $this->client_id = '0';
-            $this->client = null;
-        }
-    }
-
-    // NOUVEAU : Déclenché quand on tape dans le champ de recherche
-    public function updatedRechercheClient()
-    {
-        $this->updateClientBySearch();
-    }
-
-    // ... Le reste de vos méthodes (searchArticleByCode, addToCart, etc.) reste inchangé ...
-
     public function searchArticleByCode()
     {
         if (empty($this->code_barre)) {
@@ -90,12 +59,13 @@ class PointOfSale extends Component
             ->first();
 
         if ($article) {
-            if ($this->type_vente === 'resto' && $article->gerer_stock) {
+            // Vérification du type d'article
+            if ($this->type_vente === 'hors_stock' && $article->gerer_stock) {
                 session()->flash('danger', __('Cet article est un article de stock, changez de mode.'));
                 return;
             }
             if ($this->type_vente === 'stock' && !$article->gerer_stock) {
-                session()->flash('danger', __('Cet article est un plat, changez de mode.'));
+                session()->flash('danger', __('Cet article est hors stock, changez de mode.'));
                 return;
             }
 
@@ -196,7 +166,7 @@ class PointOfSale extends Component
         }
 
         try {
-            $hasResto = false;
+            $hasHorsStock = false;
             $hasStock = false;
 
             foreach ($this->panier as $item) {
@@ -204,16 +174,16 @@ class PointOfSale extends Component
                 if ($article->gerer_stock) {
                     $hasStock = true;
                 } else {
-                    $hasResto = true;
+                    $hasHorsStock = true;
                 }
             }
 
-            if ($hasResto && $hasStock) {
+            if ($hasHorsStock && $hasStock) {
                 $origine = 'mixte';
             } elseif ($hasStock) {
                 $origine = 'classique';
             } else {
-                $origine = 'resto';
+                $origine = 'hors_stock'; // <-- Modifié ici
             }
 
             $facture = Facture::create([
@@ -292,24 +262,23 @@ class PointOfSale extends Component
             $this->panier = [];
             $this->total_vente = 0;
             $this->compteur_remise = 0;
-            $this->recherche_client = ''; // On réinitialise le champ de recherche
             
             session()->flash('success', __('Vente enregistrée avec succès !'));
             
-            if ($origine === 'resto' || $origine === 'mixte') {
-                return redirect()->route('caisse.ventes_resto');
+            if ($origine === 'hors_stock' || $origine === 'mixte') {
+                return redirect()->route('caisse.ventes_hors_stock'); // Garde l'ancienne route ou créez-en une nouvelle
             } else {
                 return redirect()->route('factures.index'); 
             }
 
         } catch (Exception $e) {
-            session()->flash('danger', __('Un problème est rencontré lors de la vente.'));
+            session()->flash('danger', __('Un problème est rencontré lors de la vente : ') . $e->getMessage());
         }
     }
 
     public function render()
     {
-        if ($this->type_vente === 'resto') {
+        if ($this->type_vente === 'hors_stock') {
             $query = Article::where('gerer_stock', false);
         } else {
             $query = Article::where('gerer_stock', true)->where('ar_qte', '>', 0);
@@ -329,7 +298,7 @@ class PointOfSale extends Component
                 $categories->push($catRecherche);
             }
         } else {
-            if ($this->type_vente === 'resto') {
+            if ($this->type_vente === 'hors_stock') {
                 $categories = \App\Models\Categorie::with(['articles' => function($q) {
                     $q->where('gerer_stock', false);
                 }])->get();

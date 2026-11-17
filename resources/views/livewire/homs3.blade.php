@@ -33,15 +33,15 @@
                     <span>{{ __(App\Models\Monnaie::where('monn_active','=','1')->first()?->monn_code ?? '') }}</span>
                 </div>
 
-                {{-- Distinction Resto / Classique / Mixte --}}
+                {{-- Distinction Hors Stock / Classique / Mixte --}}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 py-2">
                     <div class="bg-blue-50 p-3 rounded text-center border border-blue-100">
                         <span class="block text-xs text-gray-500 uppercase">{{ __('Ventes Classiques') }}</span>
                         <span class="text-lg font-bold text-blue-600">{!! format_number($ventes_classiques) !!}</span>
                     </div>
                     <div class="bg-orange-50 p-3 rounded text-center border border-orange-100">
-                        <span class="block text-xs text-gray-500 uppercase">{{ __('Ventes Restaurant') }}</span>
-                        <span class="text-lg font-bold text-orange-600">{!! format_number($ventes_resto) !!}</span>
+                        <span class="block text-xs text-gray-500 uppercase">{{ __('Ventes Hors Stock') }}</span>
+                        <span class="text-lg font-bold text-orange-600">{!! format_number($ventes_hors_stock) !!}</span>
                     </div>
                     <div class="bg-purple-50 p-3 rounded text-center border border-purple-100">
                         <span class="block text-xs text-gray-500 uppercase">{{ __('Ventes Mixtes') }}</span>

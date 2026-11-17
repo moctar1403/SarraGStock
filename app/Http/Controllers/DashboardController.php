@@ -90,4 +90,13 @@ class DashboardController extends Controller
          trace($data,$model);     
         return view('dashboard6');
     }
+        public function dashboard7()
+    {
+         //trace
+         $data="page dashboard mouvements";
+         $model="App\Models\Homs7";
+         trace($data,$model);     
+         return view('dashboard7');
+    }
+    
 }

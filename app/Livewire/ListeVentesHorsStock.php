@@ -20,7 +20,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-class ListeVentesResto extends Component
+class ListeVentesHorsStock extends Component
 {
     use WithPagination;
     
@@ -49,13 +49,13 @@ class ListeVentesResto extends Component
         $facture = Facture::find($this->deleteId);
         
         if (!$facture) {
-            return redirect()->route('caisse.ventes_resto')->with('danger', __('Facture introuvable.'));
+            return redirect()->route('caisse.ventes_hors_stock')->with('danger', __('Facture introuvable.'));
         }
 
         // 1. Récupérer la vente pour connaître le caissier
         $premiereVente = Vente::where('facture_id', $facture->id)->first();
         if (!$premiereVente) {
-            return redirect()->route('caisse.ventes_resto')->with('danger', __('Aucune vente associée.'));
+            return redirect()->route('caisse.ventes_hors_stock')->with('danger', __('Aucune vente associée.'));
         }
 
         // 2. Vérifier si la caisse du caissier est fermée
@@ -69,7 +69,7 @@ class ListeVentesResto extends Component
                         ->first();
 
         if ($caisse && $caisse->statut === 'ferme') {
-            return redirect()->route('caisse.ventes_resto')->with('danger', __('Impossible de supprimer une vente d\'une caisse déjà clôturée.'));
+            return redirect()->route('caisse.ventes_hors_stock')->with('danger', __('Impossible de supprimer une vente d\'une caisse déjà clôturée.'));
         }
 
         // Si on est ici, la caisse est ouverte ou introuvable (on autorise)
@@ -121,14 +121,14 @@ class ListeVentesResto extends Component
 
         $facture->delete();
 
-        return redirect()->route('caisse.ventes_resto')->with('success', __('Vente supprimée avec succès.'));
+        return redirect()->route('caisse.ventes_hors_stock')->with('success', __('Vente supprimée avec succès.'));
     }
     public function delete_old()
     {
         $facture = Facture::find($this->deleteId);
         
         if (!$facture) {
-            return redirect()->route('caisse.ventes_resto')->with('danger', __('Facture introuvable.'));
+            return redirect()->route('caisse.ventes_hors_stock')->with('danger', __('Facture introuvable.'));
         }
 
         $remise = Remise::where('facture_id', $facture->id)->first();
@@ -178,7 +178,7 @@ class ListeVentesResto extends Component
 
         $facture->delete();
 
-        return redirect()->route('caisse.ventes_resto')->with('success', __('Vente supprimée avec succès.'));
+        return redirect()->route('caisse.ventes_hors_stock')->with('success', __('Vente supprimée avec succès.'));
     }
 
     public function render()
@@ -190,8 +190,8 @@ class ListeVentesResto extends Component
             ->leftJoin('methodes', 'factures.fa_type_p', '=', 'methodes.id')
             ->leftJoin('users', 'users.id', '=', DB::raw('(SELECT ve_saisi_par FROM ventes WHERE ventes.facture_id = factures.id LIMIT 1)'))
             ->select('factures.*', 'methodes.meth_nom', 'users.name as caissier')
-            // ->where('factures.fa_origine', 'resto') // <-- NOUVEAU FILTRE
-            ->whereIn('factures.fa_origine', ['resto', 'mixte'])
+            // ->where('factures.fa_origine', 'hors_stock') // <-- NOUVEAU FILTRE
+            ->whereIn('factures.fa_origine', ['hors_stock', 'mixte'])
             
             ->when($this->search, function ($q) {
                 $q->where(function($sub) {
@@ -212,6 +212,6 @@ class ListeVentesResto extends Component
 
         $factures = $query->orderByDesc('factures.created_at')->paginate(10);
 
-        return view('livewire.liste-ventes-resto', compact('factures'));
+        return view('livewire.liste-ventes-hors-stock', compact('factures'));
     }
 }

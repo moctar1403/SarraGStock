@@ -156,7 +156,7 @@ class CreateEntree extends Component
             $this->ar_unite=$this->current_unite->id;
             $this->unite=$this->current_unite->unit_lib;
         }
-        $articlesList=Article::orderBy('id')->get();
+        $articlesList=Article::where('gerer_stock','1')->orderBy('id')->get();
         $fournisseursList=Fournisseur::orderBy('id')->get();
         $mvs = Methodevs::where('mvs_active','1')->first();
         return view('livewire.create-entree',compact('articlesList','fournisseursList','mvs'));

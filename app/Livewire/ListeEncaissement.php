@@ -27,7 +27,7 @@ class ListeEncaissement extends Component
         $encaissement = Payfournisseur::where('id', '=', $this->deleteId)->first();
         
         if (!$encaissement) {
-            return redirect()->route('fournisseurs.encaisse_index')->with('danger', __('Encaissement introuvable.'));
+            return redirect()->route('tiers.fournisseurs.encaisse_index')->with('danger', __('Encaissement introuvable.'));
         }
 
         $fournisseur = Fournisseur::find($encaissement->fournisseur_id);
@@ -50,7 +50,7 @@ class ListeEncaissement extends Component
             $value->delete();
         }
 
-        return redirect()->route('fournisseurs.encaisse_index')->with('success', __('Encaissement supprimé.'));
+        return redirect()->route('tiers.fournisseurs.encaisse_index')->with('success', __('Encaissement supprimé.'));
     }
 
     public function render()

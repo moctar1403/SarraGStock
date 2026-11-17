@@ -4,11 +4,11 @@
         
         <!-- En-tête avec bascule et recherche rapide -->
         <div class="mb-6">
-            <!-- 1. Ligne des onglets Resto / Stock -->
+            <!-- 1. Ligne des onglets Stock / Hors Stock -->
             <div class="flex space-x-2 mb-4">
-                <button wire:click="$set('type_vente', 'resto')" 
-                        class="px-4 py-2 rounded-lg font-bold shadow-sm transition {{ $type_vente === 'resto' ? 'bg-orange-600 text-white ring-2 ring-orange-300' : 'bg-white text-gray-700 hover:bg-gray-50' }}">
-                    🍽️ Restaurant
+                <button wire:click="$set('type_vente', 'hors_stock')" 
+                        class="px-4 py-2 rounded-lg font-bold shadow-sm transition {{ $type_vente === 'hors_stock' ? 'bg-orange-600 text-white ring-2 ring-orange-300' : 'bg-white text-gray-700 hover:bg-gray-50' }}">
+                    📦 Hors Stock
                 </button>
                 <button wire:click="$set('type_vente', 'stock')" 
                         class="px-4 py-2 rounded-lg font-bold shadow-sm transition {{ $type_vente === 'stock' ? 'bg-blue-600 text-white ring-2 ring-blue-300' : 'bg-white text-gray-700 hover:bg-gray-50' }}">
@@ -77,7 +77,6 @@
                                     <span class="font-bold text-gray-800 text-center">{{ $article->ar_lib }}</span>
                                     <span class="text-blue-600 font-semibold mt-2">{!! format_number($article->ar_prix_vente) !!}</span>
                                     
-                                    {{-- On affiche le stock uniquement pour les articles de stock --}}
                                     @if($article->gerer_stock)
                                         <span class="text-xs text-gray-500 mt-1">Stock: {!! format_number($article->ar_qte) !!}</span>
                                     @endif

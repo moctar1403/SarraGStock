@@ -43,13 +43,13 @@
                         </tr>
                         
                         <tr class="border-b hover:bg-orange-50 bg-orange-50/50">
-                            <td class="text-sm font-medium text-gray-700 px-4 py-2">{{ __('Resto (Espèces / Apps)') }}</td>
+                            <td class="text-sm font-medium text-gray-700 px-4 py-2">{{ __('Hors Stock (Espèces / Apps)') }}</td>
                             <td class="text-sm font-medium text-green-600 px-4 py-2 {{ app()->getLocale() == 'ar' ? 'text-left' : 'text-right' }}">
                                 <span class="number-cell">{!! format_number($ventes_resto_esp) !!}</span>
                             </td>
                         </tr>
                         <tr class="border-b hover:bg-orange-50 bg-orange-50/50">
-                            <td class="text-sm font-medium text-gray-700 px-4 py-2">{{ __('Resto (Crédit)') }}</td>
+                            <td class="text-sm font-medium text-gray-700 px-4 py-2">{{ __('Hors Stock (Crédit)') }}</td>
                             <td class="text-sm font-medium text-orange-600 px-4 py-2 {{ app()->getLocale() == 'ar' ? 'text-left' : 'text-right' }}">
                                 <span class="number-cell">{!! format_number($ventes_resto_cre) !!}</span>
                             </td>

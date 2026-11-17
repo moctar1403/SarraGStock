@@ -49,10 +49,10 @@ class EditClient extends Component
                 'cli_email'=>$this->cli_email,
                 'cli_observations'=>$this->cli_observations,
             ]);
-        return redirect()->route('clients.index')->with('success', __('Client mis à jour avec succès'));
+        return redirect()->route('tiers.clients.index')->with('success', __('Client mis à jour avec succès'));
     } catch (Exception $e) {
         //Sera pris en compte si on a un problème
-        return redirect()->route('clients.index')->with('danger', 'Un problème est rencontré');
+        return redirect()->route('tiers.clients.index')->with('danger', 'Un problème est rencontré');
         }
     }
 

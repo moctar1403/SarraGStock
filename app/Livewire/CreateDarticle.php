@@ -107,8 +107,8 @@ class CreateDarticle extends Component
             // $this->current_unite2=Unite::where('id',$this->current_article2->ar_unite)->first();
             // $this->ar_unite2=$this->current_unite2->id;
         }
-        $articlesList=Article::orderBy('id')->get();
-        $articlesList2=Article::where('id','!=',$this->dar_principal)->orderBy('id')->get();
+        $articlesList=Article::where('gerer_stock','=','1')->orderBy('id')->get();
+        $articlesList2=Article::where('gerer_stock','=','1')->where('id','!=',$this->dar_principal)->orderBy('id')->get();
         return view('livewire.create-darticle',compact('articlesList','articlesList2'));
     }
 }

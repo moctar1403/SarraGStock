@@ -83,10 +83,10 @@ class CreatePfournisseur extends Component
             ]);
             $operat1->save();
 
-        return redirect()->route('fournisseurs.pindex')->with('success', __('Le paiement est enregistré'));
+        return redirect()->route('tiers.fournisseurs.pindex')->with('success', __('Le paiement est enregistré'));
     } catch (Exception $e) {
         //Sera pris en compte si on a un problème
-        return redirect()->route('fournisseurs.pindex')->with('danger', 'Un problème est rencontré');
+        return redirect()->route('tiers.fournisseurs.pindex')->with('danger', 'Un problème est rencontré');
         }
     }
     public function render()

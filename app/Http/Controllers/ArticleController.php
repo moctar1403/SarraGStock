@@ -26,14 +26,6 @@ class ArticleController extends Controller
         trace($data,$this->model);
         return view('articles.index');
     }
-    public function index0()
-    {
-        //trace
-        $data="menue navigation articles";
-        $model="App\Models\Article";
-        trace($data,$model);     
-        return view('articles.index0');
-    }
     public function inventaire()
     {
         $data="Inventaire des articles";
@@ -94,5 +86,26 @@ class ArticleController extends Controller
     public function destroy(Article $article)
     {
         //
+    }
+        // Liste des articles hors stock
+    public function indexHorsStock()
+    {
+        return view('articles.hors-stock.index');
+    }
+
+    // Formulaire de création hors stock
+    public function createHorsStock()
+    {
+        return view('articles.hors-stock.create');
+    }
+
+    // Formulaire d'édition hors stock
+    public function editHorsStock(Article $article)
+    {
+        // Sécurité : On s'assure que c'est bien un article hors stock
+        if ($article->gerer_stock == 1) {
+            abort(404, 'Cet article est géré en stock.');
+        }
+        return view('articles.hors-stock.edit', compact('article'));
     }
 }

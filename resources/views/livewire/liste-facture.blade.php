@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
             {{-- En-tête avec titre, recherche et bouton d'ajout --}}
             <div class="flex justify-between items-center mb-4">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center">
                     {{ __('Liste des factures') }}
                 </h2>
                 
@@ -52,7 +52,7 @@
                                         @endphp
                                         
                                         <tr class="border-b-2 border-gray-100 hover:bg-gray-50" style="vertical-align:middle">
-                                            <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->updated_at->format('d/m/Y') }}</td>
+                                            <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->updated_at->format('d/m/Y H:i') }}</td>
                                             <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->fa_num }}</td>
                                             <td class="text-sm font-medium text-gray-900 px-2 py-2">
                                                 @if ($item->cli_tel == 0)

@@ -27,7 +27,7 @@
                     @endcan
 
                     @can('menu ventes')
-                        <x-nav-link :href="route('caisse.ventes_resto')" :active="request()->routeIs('caisse.ventes_resto')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
+                        <x-nav-link :href="route('caisse.ventes_hors_stock')" :active="request()->routeIs('caisse.ventes_hors_stock')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
                             {{ __('Ventes') }}
                         </x-nav-link>
                     @endcan
@@ -43,18 +43,18 @@
                     </x-nav-link>
 
                     @can('menu articles')
-                        <x-nav-link href="{{ route('articles.index') }}" :active="request()->routeIs('articles.index')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
+                        <x-nav-link href="{{ route('articles.index') }}" :active="request()->routeIs('articles.*')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
                             {{ __('Articles') }}
                         </x-nav-link>
                     @endcan
                     @can('menu articles')
-                        <x-nav-link href="{{ route('articles.index0') }}" :active="request()->routeIs('articles.index0')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
+                        <x-nav-link href="{{ route('entrees.index') }}" :active="request()->routeIs('entrees.index')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
                             {{ __('Stock') }}
                         </x-nav-link>
                     @endcan
 
                     @can('menu tiers')
-                        <x-nav-link href="{{ route('tiers') }}" :active="request()->routeIs('tiers')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
+                        <x-nav-link href="{{ route('tiers.clients.index') }}" :active="request()->routeIs('tiers.*')" class="bg-cyan-500 rounded-md px-3 py-1 text-white hover:bg-cyan-600 transition mx-1">
                             {{ __('Tiers') }}
                         </x-nav-link>
                     @endcan
@@ -144,8 +144,8 @@
             @endcan
 
             @can('menu ventes')
-                <x-responsive-nav-link href="{{ route('caisse.ventes_resto') }}" :active="request()->routeIs('caisse.ventes_resto')">
-                    {{ __('Ventes Resto') }}
+                <x-responsive-nav-link href="{{ route('caisse.ventes_hors_stock') }}" :active="request()->routeIs('caisse.ventes_hors_stock')">
+                    {{ __('Ventes Hors Stock') }}
                 </x-responsive-nav-link>
             @endcan
 
@@ -156,17 +156,22 @@
             @endcan
 
             <x-responsive-nav-link href="{{ route('caisse.liste') }}" :active="request()->routeIs('caisse.*') || request()->routeIs('pos.*')">
-                {{ __('Caisse (Resto)') }}
+                {{ __('Caisse') }}
             </x-responsive-nav-link>
 
             @can('menu articles')
-                <x-responsive-nav-link href="{{ route('articles.index0') }}" :active="request()->routeIs('articles.*')">
+                <x-responsive-nav-link href="{{ route('articles.index') }}" :active="request()->routeIs('articles.*')">
                     {{ __('Articles') }}
+                </x-responsive-nav-link>
+            @endcan
+            @can('menu articles')
+                <x-responsive-nav-link href="{{ route('entrees.index') }}" :active="request()->routeIs('entrees.*')">
+                    {{ __('Stock') }}
                 </x-responsive-nav-link>
             @endcan
 
             @can('menu tiers')
-                <x-responsive-nav-link href="{{ route('tiers') }}" :active="request()->routeIs('tiers')">
+                <x-responsive-nav-link href="{{ route('tiers.clients.index') }}" :active="request()->routeIs('tiers.*')">
                     {{ __('Tiers') }}
                 </x-responsive-nav-link>
             @endcan

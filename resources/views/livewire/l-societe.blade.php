@@ -5,7 +5,7 @@
             @if ($societe)
                 @can('update societe') 
                     @include('partials.boutton_modifier', [
-                        'url' => route('configs.editsoc', $societe),
+                        'url' => route('configs.societe.editsoc', $societe),
                         'texte' => __('Modifier les Informations')
                     ])
                 @endcan
@@ -16,7 +16,7 @@
             @else
                 @can('create societe') 
                     @include('partials.bouton_ajouter', [
-                        'url' => route('configs.createsoc'),
+                        'url' => route('configs.societe.createsoc'),
                         'texte' => __('Ajouter les Informations'),
                         'couleur' => 'blue',
                         'icone' => true,

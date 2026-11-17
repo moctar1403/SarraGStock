@@ -36,15 +36,15 @@ class Homs6 extends Component
                         ->whereDate('updated_at', '<=', $this->date2)
                         ->sum('fa_tot_apres_remise');
 
-        // 2. Ventes Restaurant
+        // 2. Ventes Hors Stock
         $ventes_resto_esp = Facture::where('fa_type_p', '!=', '2')
-                        ->where('fa_origine', 'resto')
+                        ->where('fa_origine', 'hors_stock')
                         ->whereDate('updated_at', '>=', $this->date1)
                         ->whereDate('updated_at', '<=', $this->date2)
                         ->sum('fa_tot_apres_remise');
 
         $ventes_resto_cre = Facture::where('fa_type_p', '=', '2')
-                        ->where('fa_origine', 'resto')
+                        ->where('fa_origine', 'hors_stock')
                         ->whereDate('updated_at', '>=', $this->date1)
                         ->whereDate('updated_at', '<=', $this->date2)
                         ->sum('fa_tot_apres_remise');

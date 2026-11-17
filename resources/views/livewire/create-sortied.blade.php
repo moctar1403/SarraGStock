@@ -117,7 +117,7 @@
                 'action' => 'store',
                 'label' => __('Ajouter')
             ])
-            <a href="{{ route('listedetails.index') }}" 
+            <a href="{{ route('darticles.listedetails.index') }}" 
                class="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-sm text-white transition">
                 {{ __('Annuler') }}
             </a>

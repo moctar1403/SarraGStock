@@ -12,7 +12,7 @@
             
             {{-- Bouton d'ajout --}}
             @include('partials.bouton_ajouter', [
-                'url' => route('fournisseurs.pcreate'),
+                'url' => route('tiers.fournisseurs.pcreate'),
                 'texte' => __('Nouveau paiement Fournisseur'),
                 'couleur' => 'blue',
                 'icone' => true,

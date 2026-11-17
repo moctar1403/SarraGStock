@@ -69,8 +69,8 @@ class CreateFour extends Component
             }
         }
         if($count>1)
-        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseurs ajoutés avec succès'));
-        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur ajouté avec succès'));
+        return redirect()->route('tiers.fournisseurs.index')->with('success', __('Fournisseurs ajoutés avec succès'));
+        return redirect()->route('tiers.fournisseurs.index')->with('success', __('Fournisseur ajouté avec succès'));
     }
     public function addFournisseur()
     {

@@ -20,4 +20,11 @@ class ChargesController extends Controller
         trace($data,$this->model);
         return view('charges.index');
     }
+    public function create()
+    {
+        $data="Création des charges";
+        // $model="App\Models\Article";
+        trace($data,$this->model);
+        return view('charges.create');
+    }
 }

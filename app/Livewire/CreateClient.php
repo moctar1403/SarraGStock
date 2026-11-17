@@ -41,10 +41,10 @@ class CreateClient extends Component
              $data="enregistrement du client id ".$client->id." nom ".$client->cli_nom. " ";
              $model="App\Models\Client";
              trace($data,$model);
-            return redirect()->route('clients.index')->with('success', __('Client ajouté avec succès'));
+            return redirect()->route('tiers.clients.index')->with('success', __('Client ajouté avec succès'));
         } catch (Exception $e) {
             //Sera pris en compte si on a un problème
-            return redirect()->route('clients.index')->with('danger','Il y a un problème');
+            return redirect()->route('tiers.clients.index')->with('danger','Il y a un problème');
         }
     }
 

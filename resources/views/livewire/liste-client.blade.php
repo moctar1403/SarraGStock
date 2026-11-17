@@ -1,7 +1,7 @@
 <div class="mt-5">
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
         {{-- En-tête avec titre et recherche --}}
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight mb-4">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center mb-4">
             {{ __('Liste des clients') }}
         </h2>
         
@@ -18,7 +18,7 @@
             <div class="flex space-x-2 rtl:space-x-reverse flex-wrap justify-end">
                 @can('create client')
                     @include('partials.bouton_ajouter', [
-                        'url' => route('clients.create'),
+                        'url' => route('tiers.clients.create'),
                         'texte' => __('Ajouter Client'),
                         'couleur' => 'blue',
                         'icone' => false,
@@ -26,7 +26,7 @@
                 @endcan
                 
                 @include('partials.bouton_ajouter', [
-                    'url' => route('paiements.index'),
+                    'url' => route('tiers.clients.paiements.index'),
                     'texte' => __('Liste Paiements'),
                     'couleur' => 'blue',
                     'icone' => false,
@@ -40,7 +40,7 @@
                 ])
                 
                 @include('partials.bouton_ajouter', [
-                    'url' => route('paiements.create'),
+                    'url' => route('tiers.clients.paiements.create'),
                     'texte' => __('Ajouter Paiement'),
                     'couleur' => 'blue',
                     'icone' => false,
@@ -85,13 +85,13 @@
                                         </td>
                                         <td class="text-sm font-medium text-center whitespace-nowrap">
                                             <div class="flex justify-center space-x-1 rtl:space-x-reverse">
-                                                <a href="{{ route('clients.details', $item->id) }}" 
+                                                <a href="{{ route('tiers.clients.details', $item->id) }}" 
                                                     class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs inline-flex items-center" 
                                                     title="{{ __('Voir l\'historique') }}">
                                                      Historique
                                                 </a>
                                                 {{-- Bouton Payer --}}
-                                                <a href="{{ route('paiements.create', ['client_id' => $item->id]) }}" 
+                                                <a href="{{ route('tiers.clients.paiements.create', ['client_id' => $item->id]) }}" 
                                                    class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs inline-flex items-center" 
                                                    title="{{ __('Encaisser un paiement') }}">
                                                     {{ __('Payer') }}
@@ -105,7 +105,7 @@
 
                                                 @can('update client')
                                                     @include('partials.boutton_modifier', [
-                                                        'url' => route('clients.edit', $item->id)
+                                                        'url' => route('tiers.clients.edit', $item->id)
                                                     ])
                                                 @endcan
                                                 

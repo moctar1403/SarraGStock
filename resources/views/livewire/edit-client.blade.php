@@ -78,7 +78,7 @@
         </div>
         
         <div class="p-5 flex justify-between items-center bg-gray-100">
-            <a href="{{ route('clients.index') }}" class="bg-red-600 rounded-md p-2 text-sm text-white">
+            <a href="{{ route('tiers.clients.index') }}" class="bg-red-600 rounded-md p-2 text-sm text-white">
                 {{ __('Annuler') }}
             </a>
             <button class="bg-green-600 p-3 rounded-sm text-white text-sm" type="submit">{{ __('Modifier') }}</button>

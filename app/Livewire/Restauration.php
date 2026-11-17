@@ -4,10 +4,10 @@ namespace App\Livewire;
 
 use Livewire\Component;
 
-class Tiers extends Component
+class Restauration extends Component
 {
     public function render()
     {
-        return view('livewire.tiers');
+        return view('livewire.restauration');
     }
 }

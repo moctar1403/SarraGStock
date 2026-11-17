@@ -21,7 +21,7 @@ Pour faciliter la navigation, ce guide est découpé par modules. Cliquez sur un
 ### 🛒 Ventes et Achats
 - [Enregistrer une Vente (Facturation)](/documentation/ventes)
 - [Gérer les Achats (Entrées en stock)](/documentation/achats)
-- [Module Restaurant (Caisse & POS)](/documentation/resto-pos)
+- [Module Hors Stock (Caisse & POS)](/documentation/resto-pos)
 
 ### 💰 Trésorerie (Paiements)
 - [Paiements Clients](/documentation/tresorerie-clients)

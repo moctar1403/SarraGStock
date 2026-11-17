@@ -29,11 +29,11 @@ class LSociete extends Component
         // }
         $societe=Societe::where('id','=',$this->deleteId)->first();
         $societe->delete();
-        return redirect()->route('configs.societe')->with('success', __('Infomations supprimées'));
+        return redirect()->route('configs.societe.index')->with('success', __('Infomations supprimées'));
     }
     public function modifier(Article $article)
     {
-        return redirect()->route('configs.societe')->with('success', 'Infomations modifiées');
+        return redirect()->route('configs.societe.index')->with('success', 'Infomations modifiées');
     }
      public function mount()
     {

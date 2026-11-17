@@ -12,7 +12,7 @@
             
             {{-- Bouton d'ajout --}}
             @include('partials.bouton_ajouter', [
-                'url' => route('fournisseurs.encaisse'),
+                'url' => route('tiers.fournisseurs.encaisse'),
                 'texte' => __('Nouvel encaissement'),
                 'couleur' => 'blue',
                 'icone' => true,

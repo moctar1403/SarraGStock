@@ -24,19 +24,19 @@ class ListeFournisseur extends Component
         $fournisseur = Fournisseur::where('id', '=', $this->deleteId)->first();
         
         if (!$fournisseur) {
-            return redirect()->route('fournisseurs.index')->with('danger', __("Fournisseur introuvable."));
+            return redirect()->route('tiers.fournisseurs.index')->with('danger', __("Fournisseur introuvable."));
         }
 
         // 1. Vérification s'il y a une entrée en stock pour le fournisseur 
         $entree = Entrstock::where('ent_fournisseur', $fournisseur->id)->first();
         if ($entree) {
-            return redirect()->route('fournisseurs.index')->with('danger', __("Fournisseur n'est pas supprimé, car il a une entrée en stock"));
+            return redirect()->route('tiers.fournisseurs.index')->with('danger', __("Fournisseur n'est pas supprimé, car il a une entrée en stock"));
         }
 
         // 2. Vérification s'il y a un paiement ou un encaissement (même table)
         $paiement = Payfournisseur::where('fournisseur_id', $fournisseur->id)->first();
         if ($paiement) {
-            return redirect()->route('fournisseurs.index')->with('danger', __("Fournisseur n'est pas supprimé, car il a un historique de paiement ou d'encaissement"));
+            return redirect()->route('tiers.fournisseurs.index')->with('danger', __("Fournisseur n'est pas supprimé, car il a un historique de paiement ou d'encaissement"));
         }
 
         // Si tout est bon, on supprime
@@ -47,7 +47,7 @@ class ListeFournisseur extends Component
         $model = "App\Models\Fournisseur";
         trace($data, $model);
         
-        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur supprimé'));
+        return redirect()->route('tiers.fournisseurs.index')->with('success', __('Fournisseur supprimé'));
     }
 
     public function render()

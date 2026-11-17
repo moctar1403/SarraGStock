@@ -2,7 +2,7 @@
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
         {{-- En-tête avec titre et recherche --}}
         <div class="flex justify-between items-center mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center">
                 {{ __('Liste des unités de vente') }}
             </h2>
             

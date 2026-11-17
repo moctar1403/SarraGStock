@@ -34,7 +34,7 @@ class Homs4 extends Component
                         ->where('methodes.id','>=','0')
                         ->select('factures.*','clients.cli_nom','methodes.meth_nom');
 
-        // Filtre par origine (Resto / Classique)
+        // Filtre par origine (Hors Stock / Classique)
         if (!empty($this->search_origine)) {
             $query->where('factures.fa_origine', $this->search_origine);
         }

@@ -5,8 +5,8 @@
             {{-- En-tête avec titre et filtres --}}
             <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
                 <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
-                    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                        {{ __('Ventes du Restaurant') }}
+                    <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center">
+                        {{ __('Ventes Hors Stock') }}
                     </h2>
                     
                     <div class="flex space-x-2">
@@ -115,7 +115,7 @@
                                     @empty
                                         <tr>
                                             <td colspan="6" class="text-center py-4 text-gray-500">
-                                                {{ __('Aucune vente de restaurant trouvée.') }}
+                                                {{ __('Aucune vente hors stock trouvée.') }}
                                             </td>
                                         </tr>
                                     @endforelse

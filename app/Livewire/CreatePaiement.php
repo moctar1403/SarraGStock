@@ -85,9 +85,9 @@ class CreatePaiement extends Component
             ]);
             $operat2->save();
 
-        return redirect()->route('paiements.index')->with('success', __('Le paiement est enregistré'));
+        return redirect()->route('tiers.clients.paiements.index')->with('success', __('Le paiement est enregistré'));
     } catch (Exception $e) {
-        return redirect()->route('paiements.index')->with('danger', 'Un problème est rencontré');
+        return redirect()->route('tiers.clients.paiements.index')->with('danger', 'Un problème est rencontré');
         }
     }
     public function select_client(){

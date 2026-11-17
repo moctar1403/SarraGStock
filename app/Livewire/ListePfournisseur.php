@@ -24,7 +24,7 @@ class ListePfournisseur extends Component
         $paiement = Payfournisseur::where('id', '=', $this->deleteId)->first();
         
         if (!$paiement) {
-            return redirect()->route('fournisseurs.pindex')->with('danger', __('Paiement introuvable.'));
+            return redirect()->route('tiers.fournisseurs.pindex')->with('danger', __('Paiement introuvable.'));
         }
 
         $montant_total = $paiement->fpay_montant + $paiement->fpay_frais;
@@ -48,7 +48,7 @@ class ListePfournisseur extends Component
             $value->delete();
         }
         
-        return redirect()->route('fournisseurs.pindex')->with('success', __('Paiement supprimé'));
+        return redirect()->route('tiers.fournisseurs.pindex')->with('success', __('Paiement supprimé'));
     }
 
     public function render()

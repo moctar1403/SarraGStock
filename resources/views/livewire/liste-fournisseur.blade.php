@@ -1,7 +1,7 @@
 <div class="mt-5">
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
         {{-- En-tête avec titre et recherche --}}
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight mb-4">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center mb-4">
             {{ __('Liste des Fournisseurs') }}
         </h2>
         
@@ -18,7 +18,7 @@
             <div class="flex space-x-4 rtl:space-x-reverse">
                 @can('create fournisseur')
                     @include('partials.bouton_ajouter', [
-                        'url' => route('fournisseurs.create'),
+                        'url' => route('tiers.fournisseurs.create'),
                         'texte' => __('Ajouter Fournisseur'),
                         'couleur' => 'blue',
                         'icone' => false,
@@ -26,19 +26,19 @@
                 @endcan
                 
                 @include('partials.bouton_ajouter', [
-                    'url' => route('fournisseurs.pindex'),
+                    'url' => route('tiers.fournisseurs.pindex'),
                     'texte' => __('Liste Paiements Fournisseurs'),
                     'couleur' => 'blue',
                     'icone' => false,
                 ])
                 @include('partials.bouton_ajouter', [
-                    'url' => route('fournisseurs.encaisse_index'),
+                    'url' => route('tiers.fournisseurs.encaisse_index'),
                     'texte' => __('Liste Encaissements'),
                     'couleur' => 'blue',
                     'icone' => false,
                 ])
                 @include('partials.bouton_ajouter', [
-                    'url' => route('fournisseurs.pcreate'),
+                    'url' => route('tiers.fournisseurs.pcreate'),
                     'texte' => __('Nouveau paiement Fournisseur'),
                     'couleur' => 'blue',
                     'icone' => false,
@@ -87,20 +87,20 @@
                                         {{-- Actions --}}
                                         <td class="text-sm font-medium text-center whitespace-nowrap">
                                             <div class="flex justify-center space-x-1 rtl:space-x-reverse">
-                                                <a href="{{ route('fournisseurs.details', $item->id) }}" 
+                                                <a href="{{ route('tiers.fournisseurs.details', $item->id) }}" 
                                                    class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs inline-flex items-center" 
                                                    title="{{ __('Voir l\'historique') }}">
                                                     Historique
                                                 </a>
                                                 {{-- Bouton Payer (Décaissement) --}}
-                                                <a href="{{ route('fournisseurs.pcreate', ['fournisseur_id' => $item->id]) }}" 
+                                                <a href="{{ route('tiers.fournisseurs.pcreate', ['fournisseur_id' => $item->id]) }}" 
                                                    class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs inline-flex items-center" 
                                                    title="{{ __('Payer le fournisseur') }}">
                                                     {{ __('Payer') }}
                                                 </a>
 
                                                 {{-- Bouton Encaisser (Récupération de crédit) --}}
-                                                <a href="{{ route('fournisseurs.encaisse', ['fournisseur_id' => $item->id]) }}" 
+                                                <a href="{{ route('tiers.fournisseurs.encaisse', ['fournisseur_id' => $item->id]) }}" 
                                                    class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs inline-flex items-center" 
                                                    title="{{ __('Encaisser un crédit fournisseur') }}">
                                                     {{ __('Encaisser') }}
@@ -108,7 +108,7 @@
 
                                                 @can('update fournisseur')
                                                     @include('partials.boutton_modifier', [
-                                                        'url' => route('fournisseurs.edit', $item->id)
+                                                        'url' => route('tiers.fournisseurs.edit', $item->id)
                                                     ])
                                                 @endcan
                                                 

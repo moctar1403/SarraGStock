@@ -8,7 +8,7 @@
                 <select class="block w-full rounded-md border-gray-300" wire:model.live="search_origine">
                     <option value="">{{ __('Toutes') }}</option>
                     <option value="classique">{{ __('Classique') }}</option>
-                    <option value="resto">{{ __('Restaurant') }}</option>
+                    <option value="hors_stock">{{ __('Hors Stock') }}</option>
                     <option value="mixte">{{ __('Mixte') }}</option> <!-- NOUVEAU -->
                 </select>
             </div>
@@ -61,8 +61,8 @@
                                         
                                         {{-- Badge d'origine --}}
                                         <td class="text-sm font-medium px-2 py-2">
-                                            @if($item->fa_origine === 'resto')
-                                                <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs">Resto</span>
+                                            @if($item->fa_origine === 'hors_stock')
+                                                <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs">Hors Stock</span>
                                             @elseif($item->fa_origine === 'mixte')
                                                 <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs">Mixte</span>
                                             @else

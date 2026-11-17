@@ -28,8 +28,8 @@
                 <a href="{{ route('caisse.cloturer') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded font-bold shadow">
                     {{ __('Fermer la caisse') }}
                 </a>
-                <a href="{{ route('caisse.ventes_resto') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow font-bold">
-                    {{ __('Ventes du Restaurant') }}
+                <a href="{{ route('caisse.ventes_hors_stock') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow font-bold">
+                    {{ __('Ventes Hors Stock') }}
                 </a>
             </div>
         </div>
@@ -50,7 +50,7 @@
             
             {{-- En-tête --}}
             <div class="flex justify-between items-center mb-4">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center">
                     {{ __('Historique des Caisses') }}
                 </h2>
                 

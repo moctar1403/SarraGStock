@@ -60,10 +60,10 @@ class CreateFournisseur extends Component
             $model="App\Models\Fournisseur";
             trace($data,$model);
 
-            return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur ajouté avec succès'));
+            return redirect()->route('tiers.fournisseurs.index')->with('success', __('Fournisseur ajouté avec succès'));
         } catch (Exception $e) {
             //Sera pris en compte si on a un problème
-            return redirect()->route('fournisseurs.index')->with('danger', 'Un problème est rencontré');
+            return redirect()->route('tiers.fournisseurs.index')->with('danger', 'Un problème est rencontré');
         }
     }
 

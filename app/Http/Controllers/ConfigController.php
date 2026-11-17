@@ -71,6 +71,14 @@ class ConfigController extends Controller
          trace($data,$model);     
         return view('configs.stock');
     }
+    public function categories()
+    {
+         //trace
+         $data="info categories";
+         $model="App\Models\Unite";
+         trace($data,$model);     
+        return view('configs.categories.index');
+    }
     public function traces()
     {
          //trace
@@ -78,18 +86,6 @@ class ConfigController extends Controller
          $model="App\Models\Trace";
          trace($data,$model);     
         return view('configs.traces.index');
-    }
-    public function destroytraces()
-    {
-        $traces=Trace::all();
-        foreach ($traces as $key => $value) {
-            $value->delete();
-        }
-         //trace
-         $data="suppression des traces";
-         $model="App\Models\Trace";
-         trace($data,$model);     
-        return redirect(route('configs.traces'));
     }
     /**
      * Show the form for creating a new resource.

@@ -56,6 +56,7 @@ class ListeEntrees extends Component
         if (!empty($this->search)) {
             $entrees = Entrstock::leftJoin('fournisseurs','entrstocks.ent_fournisseur','=','fournisseurs.id')
                                  ->leftJoin('articles','entrstocks.article_id','=','articles.id')
+                                 ->where('articles.gerer_stock','1')
                                  ->select('entrstocks.*', 'fournisseurs.four_nom','articles.ar_lib','articles.ar_unite')
                                 ->where('articles.ar_lib', 'like', '%' . $this->search . '%')
                                 ->orWhere('fournisseurs.four_nom', 'like', '%' . $this->search . '%')
@@ -67,6 +68,7 @@ class ListeEntrees extends Component
         }else{
             $entrees = Entrstock::leftJoin('fournisseurs','entrstocks.ent_fournisseur','=','fournisseurs.id')
                                  ->leftJoin('articles','entrstocks.article_id','=','articles.id')
+                                 ->where('articles.gerer_stock','1')
                                  ->select('entrstocks.*', 'fournisseurs.four_nom','articles.ar_lib','articles.ar_unite')
                                  ->orderByDesc('entrstocks.updated_at')
                                  ->paginate(10);

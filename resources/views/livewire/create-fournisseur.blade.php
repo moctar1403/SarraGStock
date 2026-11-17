@@ -93,7 +93,7 @@
 
         <!-- Boutons d'action -->
         <div class="p-5 flex justify-between items-center bg-gray-100 rounded-b-lg">
-            <a href="{{ route('fournisseurs.index') }}" 
+            <a href="{{ route('tiers.fournisseurs.index') }}" 
                class="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-sm text-white transition">
                 {{ __('Annuler') }}
             </a>

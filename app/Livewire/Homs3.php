@@ -24,7 +24,7 @@ class Homs3 extends Component
     public $remises=0;
     public $ventes_sum=0;
     public $ventes_classiques=0; // NOUVEAU
-    public $ventes_resto=0;      // NOUVEAU
+    public $ventes_hors_stock=0;      // NOUVEAU
     public $date1;
     public $date2;
     public $profit=0;
@@ -81,13 +81,13 @@ class Homs3 extends Component
                                     ->whereDate('updated_at','<=', $this->date2)
                                     ->sum('fa_tot_apres_remise');
 
-        // 3. Distinction Resto / Classique (NOUVEAU)
+        // 3. Distinction Hors Stock / Classique (NOUVEAU)
         $this->ventes_classiques = Facture::where('fa_origine', 'classique')
                                     ->whereDate('updated_at','>=', $this->date1)
                                     ->whereDate('updated_at','<=', $this->date2)
                                     ->sum('fa_tot_apres_remise');
 
-        $this->ventes_resto = Facture::where('fa_origine', 'resto')
+        $this->ventes_hors_stock = Facture::where('fa_origine', 'hors_stock')
                                     ->whereDate('updated_at','>=', $this->date1)
                                     ->whereDate('updated_at','<=', $this->date2)
                                     ->sum('fa_tot_apres_remise');

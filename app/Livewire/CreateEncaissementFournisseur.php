@@ -62,9 +62,9 @@ class CreateEncaissementFournisseur extends Component
                 'operat_montant' => $this->fpay_montant, // Positif car c'est une entrée
             ]);
 
-            return redirect()->route('fournisseurs.pindex')->with('success', __('Encaissement fournisseur enregistré avec succès.'));
+            return redirect()->route('tiers.fournisseurs.pindex')->with('success', __('Encaissement fournisseur enregistré avec succès.'));
         } catch (Exception $e) {
-            return redirect()->route('fournisseurs.pindex')->with('danger', 'Un problème est rencontré.');
+            return redirect()->route('tiers.fournisseurs.pindex')->with('danger', 'Un problème est rencontré.');
         }
     }
 

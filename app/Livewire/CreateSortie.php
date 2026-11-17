@@ -110,7 +110,7 @@ class CreateSortie extends Component
             $this->current_unite=Unite::where('id',$this->current_article->ar_unite)->first();;
             $this->ar_unite=$this->current_unite->id;
         }
-        $articlesList=Article::orderBy('id')->where('ar_qte','>','0')->get();
+        $articlesList=Article::orderBy('id')->where('gerer_stock','1')->get();
         return view('livewire.create-sortie',compact('articlesList'));
     }
 }

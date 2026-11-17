@@ -47,14 +47,14 @@ class ListePaiement extends Component
         foreach ($operats as $key => $value) {
             $value->delete();
         }
-        return redirect()->route('paiements.index')->with('success', __('Paiement supprimé'));
+        return redirect()->route('tiers.clients.paiements.index')->with('success', __('Paiement supprimé'));
 
-        // return redirect()->route('paiements.index')->with('danger', 'paiement n est pas annulé car le stock réel est inférieur ');      
+        // return redirect()->route('tiers.clients.paiements.index')->with('danger', 'paiement n est pas annulé car le stock réel est inférieur ');      
     }
     public function print(Payement $paiement)
     {
         $paiement->delete();
-        return redirect()->route('paiements.index')->with('success', 'paiement supprimé');
+        return redirect()->route('tiers.clients.paiements.index')->with('success', 'paiement supprimé');
     }
     public function render()
     {

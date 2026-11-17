@@ -10,7 +10,7 @@ Ce module est spécialement conçu pour la gestion d'un point de vente. Il perme
 
 Avant de pouvoir vendre, vous devez ouvrir une session de caisse.
 
-1. Allez dans **Caisse (Resto)**.
+1. Allez dans **Caisse (Hors Stock)**.
 2. S'il n'y a pas de caisse ouverte, cliquez sur **Ouvrir une caisse**.
 3. Saisissez le **Fond de caisse initial** (l'argent en espèces que vous mettez dans le tiroir-caisse pour faire la monnaie).
 4. Cliquez sur **Ouvrir la caisse**.
@@ -25,7 +25,7 @@ L'écran POS est divisé en deux parties : le catalogue à gauche et le ticket d
 
 ### A. Basculer entre les modes de vente
 En haut de l'écran, vous avez deux boutons :
-- **🍽️ Restaurant** : Affiche uniquement les plats et boissons préparés (qui ne gèrent pas de stock).
+- **🍽️ Hors Stock** : Affiche uniquement les plats et boissons préparés (qui ne gèrent pas de stock).
 - **📦 Articles de Stock** : Affiche les articles classiques avec leur quantité disponible.
 
 *Vous pouvez mélanger les deux types d'articles dans un même ticket. La vente sera alors enregistrée comme **"Mixte"**.*

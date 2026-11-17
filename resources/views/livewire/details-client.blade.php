@@ -48,7 +48,7 @@
         </div>
 
         <div class="mt-6">
-            <a href="{{ route('clients.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded shadow">
+            <a href="{{ route('tiers.clients.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded shadow">
                 &larr; {{ __('Retour à la liste') }}
             </a>
         </div>

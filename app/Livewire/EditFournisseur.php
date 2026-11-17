@@ -52,10 +52,10 @@ class EditFournisseur extends Component
                 'four_email'=>$this->four_email,
                 'four_observations'=>$this->four_observations,
             ]);
-        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur mis à jour avec succès'));
+        return redirect()->route('tiers.fournisseurs.index')->with('success', __('Fournisseur mis à jour avec succès'));
     } catch (Exception $e) {
         //Sera pris en compte si on a un problème
-        return redirect()->route('fournisseurs.index')->with('danger', 'Un problème est rencontré');
+        return redirect()->route('tiers.fournisseurs.index')->with('danger', 'Un problème est rencontré');
         }
     }
 

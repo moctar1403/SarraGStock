@@ -36,7 +36,8 @@ class ListeSortie extends Component
     {
         if (!empty($this->search)) {
             $sorties = Sortstock::leftJoin('articles','sortstocks.article_id','=','articles.id')
-                                 ->select('sortstocks.*','articles.ar_lib')
+                                ->where('articles.gerer_stock','1')
+                                ->select('sortstocks.*','articles.ar_lib')
                                 ->where('articles.ar_lib', 'like', '%' . $this->search . '%')
                                 ->orWhere('sortstocks.sor_qte', 'like', '%' . $this->search . '%')
                                 ->orWhere('sortstocks.sor_prix_achat', 'like', '%' . $this->search . '%')
@@ -47,6 +48,7 @@ class ListeSortie extends Component
                                 ->paginate(10);
         }else{
             $sorties = Sortstock::leftJoin('articles','sortstocks.article_id','=','articles.id')
+                                ->where('articles.gerer_stock','1')
                                  ->select('sortstocks.*','articles.ar_lib')
                                  ->orderByDesc('sortstocks.updated_at')
                                  ->paginate(10);

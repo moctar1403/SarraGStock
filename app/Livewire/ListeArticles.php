@@ -242,7 +242,8 @@ class ListeArticles extends Component
     private function buildBaseQuery()
     {
         return Article::leftJoin('unites', 'articles.ar_unite', '=', 'unites.id')
-                     ->select('articles.*', 'unites.unit_lib');
+                    ->where('articles.gerer_stock', 1) 
+                    ->select('articles.*', 'unites.unit_lib');
     }
     
     // Appliquer les filtres de recherche

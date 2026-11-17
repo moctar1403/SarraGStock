@@ -95,13 +95,13 @@ class CreateSociete extends Component
             $this->reset();
 
             return redirect()
-                ->route('configs.societe')
+                ->route('configs.societe.index')
                 ->with('success', __('Informations ajoutées avec succès'));
 
         } catch (\Exception $e) {
             // Afficher l'erreur pour le débogage
             return redirect()
-                ->route('configs.societe')
+                ->route('configs.societe.index')
                 ->with('danger', 'Un problème est rencontré: ' . $e->getMessage());
         }
     }
