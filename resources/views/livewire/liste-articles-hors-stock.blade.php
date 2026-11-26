@@ -6,7 +6,7 @@
             <div class="w-1/3">
                 <input type="text" 
                        class="block mt-1 rounded-md border-gray-300 w-full" 
-                       placeholder="{{ __('Rechercher un service, plat...') }}"
+                       placeholder="{{ __('Rechercher un service, ...') }}"
                        wire:model.live="search">
             </div>
             

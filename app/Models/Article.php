@@ -21,4 +21,9 @@ class Article extends Model
     {
         return $this->belongsTo(Categorie::class);
     }
+    // Relation avec l'unité
+    public function unite()
+    {
+        return $this->belongsTo(Unite::class, 'ar_unite');
+    }
 }

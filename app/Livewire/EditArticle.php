@@ -37,7 +37,6 @@ class EditArticle extends Component
         $this->ar_unite = $this->article->ar_unite;
         
         $this->categorie_id = $this->article->categorie_id;
-        // On fige la valeur d'origine
         $this->gerer_stock = $this->article->gerer_stock; 
     }
 
@@ -45,25 +44,22 @@ class EditArticle extends Component
     {
         $rules = [];
         $rules["ar_lib"] = "string|required|unique:articles,ar_lib,".$this->article->id;
-        $rules["ar_description"] = "string|required"; 
+        $rules["ar_description"] = "string"; 
         $rules["ar_prix_vente"] = "numeric|required|gt:0";
         
-        // On utilise $this->article->gerer_stock (la valeur d'origine) pour valider
         if ($this->article->gerer_stock) {
-            $rules["ar_qte_mini"] = "integer|required|gt:0";
-            $rules["ar_prix_achat"] = "numeric|required|gt:0";
+            $rules["ar_qte_mini"] = "integer|required|gte:0";
+            $rules["ar_prix_achat"] = "numeric|required|gte:0";
             
             if ($this->ar_unite == 1) {
-                $rules["ar_qte"] = "integer|required|gt:0"; 
+                $rules["ar_qte"] = "integer|required|gte:0"; 
             } else {
-                $rules["ar_qte"] = "numeric|required|gt:0";
+                $rules["ar_qte"] = "numeric|required|gte:0";
             }
         } else {
-            // Si c'est un plat (pas de gestion de stock), la catégorie est obligatoire
             $rules["categorie_id"] = "required|exists:categories,id";
         }
     
-        // Référence et Code barre optionnels
         if ($this->ar_reference != '') {
             $rules["ar_reference"] = "string|unique:articles,ar_reference,".$this->article->id;
         }
@@ -89,17 +85,17 @@ class EditArticle extends Component
                 'categorie_id' => $this->categorie_id !== '' ? $this->categorie_id : null,
             ];
 
-            // On met à jour les champs de stock uniquement si c'est un article de stock
             if ($this->article->gerer_stock) {
-                $dataToUpdate['ar_qte'] = $this->ar_qte;
-                $dataToUpdate['ar_qte_mini'] = $this->ar_qte_mini;
-                $dataToUpdate['ar_prix_achat'] = $this->ar_prix_achat;
+                // SÉCURITÉ : On force les valeurs à 0 si elles sont vides
+                $dataToUpdate['ar_qte'] = ($this->ar_qte !== '' && $this->ar_qte !== null) ? $this->ar_qte : 0;
+                $dataToUpdate['ar_qte_mini'] = ($this->ar_qte_mini !== '' && $this->ar_qte_mini !== null) ? $this->ar_qte_mini : 0;
+                $dataToUpdate['ar_prix_achat'] = ($this->ar_prix_achat !== '' && $this->ar_prix_achat !== null) ? $this->ar_prix_achat : 0;
             }
 
             $article->update($dataToUpdate);
             return redirect()->route('articles.index')->with('success', __('Article mis à jour'));
         } catch (Exception $e) {
-            return redirect()->route('articles.index')->with('danger', 'Un problème est rencontré');
+            return redirect()->route('articles.index')->with('danger', 'Un problème est rencontré : ' . $e->getMessage());
         }
     }
 

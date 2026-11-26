@@ -9,7 +9,6 @@ use Exception;
 
 class EditArticleHorsStock extends Component
 {
-    // IL FAUT DECLARER LA PROPRIETE ICI
     public $article; 
     
     public $ar_reference;
@@ -23,12 +22,10 @@ class EditArticleHorsStock extends Component
 
     public function mount(Article $article)
     {
-        // On vérifie d'abord si l'article existe bien
         if (!$article) {
             abort(404, 'Article introuvable.');
         }
 
-        // Sécurité : on vérifie que c'est bien un article hors stock
         if ($article->gerer_stock == 1) {
             abort(404, 'Cet article est géré en stock.');
         }
@@ -42,7 +39,6 @@ class EditArticleHorsStock extends Component
         $this->ar_prix_vente = $this->article->ar_prix_vente;
         $this->categorie_id = $this->article->categorie_id;
         
-        // On fige la valeur d'origine
         $this->gerer_stock = $this->article->gerer_stock; 
     }
 
@@ -50,13 +46,10 @@ class EditArticleHorsStock extends Component
     {
         $rules = [];
         $rules["ar_lib"] = "string|required|unique:articles,ar_lib,".$this->article->id;
-        $rules["ar_description"] = "string|required"; 
+        $rules["ar_description"] = "string"; 
         $rules["ar_prix_vente"] = "numeric|required|gt:0";
-        
-        // Pour le hors stock, la catégorie est obligatoire
         $rules["categorie_id"] = "required|exists:categories,id";
     
-        // Référence et Code barre optionnels
         if ($this->ar_reference != '') {
             $rules["ar_reference"] = "string|unique:articles,ar_reference,".$this->article->id;
         }
@@ -78,7 +71,8 @@ class EditArticleHorsStock extends Component
                 'ar_codebarre' => $this->ar_codebarre,
                 'ar_lib' => $this->ar_lib,
                 'ar_description' => $this->ar_description,
-                'ar_prix_vente' => $this->ar_prix_vente,
+                // SÉCURITÉ : On force à 0 si vide
+                'ar_prix_vente' => ($this->ar_prix_vente !== '' && $this->ar_prix_vente !== null) ? $this->ar_prix_vente : 0,
                 'categorie_id' => $this->categorie_id !== '' ? $this->categorie_id : null,
             ];
 

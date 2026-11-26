@@ -1,17 +1,33 @@
 <div class="mt-5">
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
-        {{-- En-tête avec recherche et boutons d'ajout --}}
-        <div class="flex justify-between items-center mb-4">
-            {{-- Barre de recherche --}}
-            <div class="w-1/3">
-                <input type="text" 
-                       class="block mt-1 rounded-md border-gray-300 w-full" 
-                       placeholder="{{ __('Rechercher') }}"
-                       wire:model.live="search">
-            </div>
+        
+        {{-- En-tête avec recherche, dates et boutons d'ajout --}}
+        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
             
+            {{-- Barre de recherche et Dates --}}
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div class="w-full md:w-64">
+                    <input type="text" 
+                           class="block rounded-md border-gray-300 w-full" 
+                           placeholder="{{ __('Rechercher (Article, Motif...)') }}"
+                           wire:model.live.debounce.300ms="search">
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <input type="date" 
+                           class="rounded-md border-gray-300 text-sm" 
+                           wire:model.live="date_debut"
+                           title="{{ __('Date de début') }}">
+                    <span class="text-gray-500">-</span>
+                    <input type="date" 
+                           class="rounded-md border-gray-300 text-sm" 
+                           wire:model.live="date_fin"
+                           title="{{ __('Date de fin') }}">
+                </div>
+            </div>
+
             {{-- Boutons d'ajout --}}
-            <div class="flex space-x-2 rtl:space-x-reverse">
+            <div class="flex space-x-2 rtl:space-x-reverse w-full md:w-auto justify-end">
                 @can('create sortie')
                     @include('partials.bouton_ajouter', [
                         'url' => route('sorties.create'),
@@ -19,13 +35,6 @@
                         'couleur' => 'blue',
                         'icone' => true,
                     ])
-                    
-                    {{-- @include('partials.bouton_ajouter', [
-                        'url' => route('sorties.detail'),
-                        'texte' => __('Nouvelle opération de détail'),
-                        'couleur' => 'green',
-                        'icone' => true,
-                    ]) --}}
                 @endcan
             </div>
         </div>
@@ -36,7 +45,6 @@
                 <div class="py-4 inline-block min-w-full">
                     <div class="overflow-hidden">
                         <table class="min-w-full text-center">
-                            {{-- En-tête du tableau --}}
                             <thead class="border-b bg-gray-50">
                                 <tr style="vertical-align:middle">
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Date') }}</th>
@@ -50,12 +58,14 @@
                                 </tr>
                             </thead>
 
-                            {{-- Corps du tableau --}}
                             <tbody>
                                 @forelse ($sorties as $item)
                                     <tr class="border-b-2 border-gray-100 hover:bg-gray-50" style="vertical-align:middle">
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->updated_at->format('d/m/Y') }}</td>
-                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->ar_lib }}</td>
+                                        
+                                        {{-- CORRECTION : On utilise la relation article --}}
+                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->article->ar_lib ?? '' }}</td>
+                                        
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">
                                             <span class="number-cell">{!! format_number($item->sor_qte) !!}</span>
                                         </td>
@@ -78,10 +88,8 @@
                                                 {{ __(ucfirst($item->sor_motif)) }}
                                             </span>
                                         </td>
-                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->sor_observations) }}
-                                        </td>
+                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->sor_observations) }}</td>
                                         
-                                        {{-- Actions --}}
                                         <td class="text-sm font-medium text-center whitespace-nowrap">
                                             <div class="flex justify-center space-x-1 rtl:space-x-reverse">
                                                 @if($item->sor_motif == 'perte')
@@ -105,7 +113,6 @@
                             </tbody>
                         </table>
 
-                        {{-- Pagination --}}
                         <div class="mt-3">
                             {{ $sorties->links() }}
                         </div>
@@ -115,6 +122,5 @@
         </div>
     </div>
     
-    {{-- Modal de confirmation --}}
     @include('partials.confirm-delete-modal')
 </div>

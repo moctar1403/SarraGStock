@@ -1,19 +1,39 @@
 <div class="mt-5">
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
-        {{-- En-tête avec recherche et bouton d'ajout --}}
-        <div class="flex justify-between items-center mb-4">
-            <div class="w-1/3">
-                <input type="text"
-                       class="block mt-1 rounded-md border-gray-300 w-full"
-                       placeholder="{{ __('Rechercher') }}"
-                       wire:model.live="search">
+        
+        {{-- En-tête avec recherche, dates et bouton d'ajout --}}
+        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+            
+            {{-- Barre de recherche et Dates --}}
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div class="w-full md:w-64">
+                    <input type="text"
+                           class="block rounded-md border-gray-300 w-full"
+                           placeholder="{{ __('Rechercher (Libellé, User...)') }}"
+                           wire:model.live.debounce.300ms="search">
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <input type="date" 
+                           class="rounded-md border-gray-300 text-sm" 
+                           wire:model.live="date_debut"
+                           title="{{ __('Date de début') }}">
+                    <span class="text-gray-500">-</span>
+                    <input type="date" 
+                           class="rounded-md border-gray-300 text-sm" 
+                           wire:model.live="date_fin"
+                           title="{{ __('Date de fin') }}">
+                </div>
             </div>
 
+            {{-- Bouton d'ajout --}}
             @can('create charge')
-                @include('partials.bouton_ajouter', [
-                    'url' => route('charges.create'),
-                    'texte' => __('Nouvelle Charge'),
-                ])
+                <div class="w-full md:w-auto text-right">
+                    @include('partials.bouton_ajouter', [
+                        'url' => route('charges.create'),
+                        'texte' => __('Nouvelle Charge'),
+                    ])
+                </div>
             @endcan
         </div>
 
@@ -29,7 +49,6 @@
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Libellé') }}</th>
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Montant') }}</th>
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Date') }}</th>
-                                    {{-- ❌ Colonne Méthode supprimée --}}
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Utilisateur') }}</th>
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Observations') }}</th>
                                     <th class="text-sm font-medium text-gray-900">{{ __('Actions') }}</th>
@@ -47,7 +66,6 @@
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">
                                             {{ \Carbon\Carbon::parse($item->ch_date)->format('d/m/Y') }}
                                         </td>
-                                        {{-- ❌ Cellule Méthode supprimée --}}
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->user_name }}</td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->ch_observations }}</td>
 
@@ -86,7 +104,6 @@
             </div>
         </div>
     </div>
-
-    {{-- Modal de confirmation (Version simple) --}}
+    {{-- Modal de confirmation --}}
     @include('partials.confirm-delete-modal')
 </div>

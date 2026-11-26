@@ -2,7 +2,6 @@
     <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
         {{-- En-tête avec recherche --}}
         <div class="flex justify-between items-center mb-4">
-            {{-- Barre de recherche --}}
             <div class="w-1/3">
                 <input type="text" 
                        class="block mt-1 rounded-md border-gray-300 w-full" 
@@ -17,7 +16,6 @@
                 <div class="py-4 inline-block min-w-full">
                     <div class="overflow-hidden">
                         <table class="min-w-full text-center">
-                            {{-- En-tête du tableau --}}
                             <thead class="border-b bg-gray-50">
                                 <tr style="vertical-align:middle">
                                     <th class="text-sm font-medium text-gray-900 px-2 py-2">{{ __('Id') }}</th>
@@ -34,7 +32,6 @@
                                 </tr>
                             </thead>
 
-                            {{-- Corps du tableau --}}
                             <tbody>
                                 @forelse ($articles as $item)
                                     @php
@@ -64,7 +61,8 @@
                                         <td class="text-sm font-medium {{ $stockColor }} px-2 py-2">
                                             <span class="number-cell">{!! format_number($final_stock[$item->id]) !!}</span>
                                         </td>
-                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->unit_lib) }}</td>
+                                        {{-- CORRECTION : On utilise la relation unite --}}
+                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->unite->unit_lib ?? '') }}</td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">
                                             <span class="number-cell">{!! format_number($item->ar_prix_achat) !!}</span>
                                         </td>
@@ -85,7 +83,6 @@
                             </tbody>
                         </table>
 
-                        {{-- Pagination --}}
                         <div class="mt-3">
                             {{ $articles->links() }}
                         </div>

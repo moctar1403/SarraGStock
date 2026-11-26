@@ -24,7 +24,7 @@ class ListeCategorie extends Component
     public $isEditing = false;
 
     // Liste des catégories qui ne peuvent jamais être modifiées ou supprimées
-    protected $categoriesFigees = ['Plats', 'Boissons', 'Desserts', 'Entrées'];
+    protected $categoriesFigees = ['Services'];
 
     protected function rules()
     {

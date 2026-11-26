@@ -7,19 +7,38 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Livewire\Traits\WithDelete;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Carbon;
 
 class ListeCharges extends Component
 {
     use WithPagination;
 
     public $search = '';
+    public $date_debut;
+    public $date_fin;
 
     // On garde le trait WithDelete pour la suppression unitaire
     use WithDelete {
         delete as protected traitDelete;
     }
 
+    public function mount()
+    {
+        $this->date_debut = Carbon::today()->format('Y-m-d');
+        $this->date_fin = Carbon::today()->format('Y-m-d');
+    }
+
     public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingDateDebut()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingDateFin()
     {
         $this->resetPage();
     }
@@ -37,10 +56,8 @@ class ListeCharges extends Component
         if ($charge) {
             $libelle = $charge->ch_libelle;
             
-            // 👉 ON SUPPRIME JUSTE LA CHARGE, PAS DE REMBOURSEMENT DE LA METHODE
             $charge->delete();
 
-            // Tracing
             $data = __('Suppression de la charge id :id libelle :libelle', [
                 'id' => $charge->id,
                 'libelle' => $libelle
@@ -58,6 +75,8 @@ class ListeCharges extends Component
     {
         $totalCharges = $charges->total();
 
+        // Les stats se basent sur la période sélectionnée ou sur tout ?
+        // Ici, on les laisse globales (aujourd'hui / mois en cours)
         $today = now()->toDateString();
         $todayTotal = Charge::whereDate('ch_date', $today)->sum('ch_montant');
         $monthTotal = Charge::whereMonth('ch_date', now()->month)
@@ -86,7 +105,7 @@ class ListeCharges extends Component
         ];
     }
 
-    // Requête de base (jointure UNIQUEMENT avec users, plus de methodes)
+    // Requête de base
     private function buildBaseQuery()
     {
         return Charge::leftJoin('users', 'charges.user_id', '=', 'users.id')
@@ -113,6 +132,13 @@ class ListeCharges extends Component
     public function render()
     {
         $query = $this->buildBaseQuery();
+
+        // Filtre par date
+        if ($this->date_debut && $this->date_fin) {
+            $query->whereDate('ch_date', '>=', $this->date_debut)
+                  ->whereDate('ch_date', '<=', $this->date_fin);
+        }
+
         $query = $this->applySearchFilters($query);
 
         $charges = $query->orderByDesc('ch_date')->paginate(10);

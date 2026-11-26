@@ -82,7 +82,8 @@
         <!-- Prix de vente -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Prix de vente') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" step="any" min="0"
                    class="block mt-1 rounded-md border-gray-300 w-full @error('ar_prix_vente') border-red-500 bg-red-100 @enderror"
                    wire:model="ar_prix_vente">
             @error('ar_prix_vente')

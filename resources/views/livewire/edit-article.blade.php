@@ -54,7 +54,8 @@
         <!-- Quantité (Lecture seule car gérée par les entrées/sorties) -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Quantité actuelle') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" step="any" min="0"
                 class="block mt-1 rounded-md border-gray-300 w-full bg-gray-100"
                 wire:model="ar_qte" name="ar_qte" readonly>
             <p class="text-xs text-gray-500 mt-1">{{ __('Pour modifier la quantité, veuillez utiliser le module d\'entrées ou de sorties de stock.') }}</p>
@@ -66,7 +67,8 @@
         <!-- Quantité minimale -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Quantité minimale') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" min="0"
                 class="block mt-1 rounded-md border-gray-300 w-full @error('ar_qte_mini') border-red-500 bg-red-100 @enderror"
                 wire:model="ar_qte_mini" name="ar_qte_mini">
             @error('ar_qte_mini')
@@ -77,7 +79,8 @@
         <!-- Prix achat -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Prix achat') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" step="any" min="0"
                 class="block mt-1 rounded-md border-gray-300 w-full @error('ar_prix_achat') border-red-500 bg-red-100 @enderror"
                 wire:model="ar_prix_achat" name="ar_prix_achat">
             @error('ar_prix_achat')
@@ -88,7 +91,8 @@
         <!-- Prix de vente -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Prix vente') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" step="any" min="0"
                 class="block mt-1 rounded-md border-gray-300 w-full @error('ar_prix_vente') border-red-500 bg-red-100 @enderror"
                 wire:model="ar_prix_vente" name="ar_prix_vente">
             @error('ar_prix_vente')

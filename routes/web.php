@@ -283,7 +283,6 @@ Route::middleware([
         Route::get('/create-darticle', [DarticleController::class, 'create'])->name('darticles.create');
     });
     Route::prefix('listedetails')->group(function () {
-        Route::get('/', [ListedetailsController::class, 'index'])->name('darticles.listedetails.index');
         Route::get('/operation', [ListedetailsController::class, 'operation'])->name('darticles.listedetails.operation');
     });
 

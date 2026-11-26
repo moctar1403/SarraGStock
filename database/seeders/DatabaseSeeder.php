@@ -76,7 +76,7 @@ class DatabaseSeeder extends Seeder
             MonnaiesSeeder::class,
             UnitesSeeder::class,
             SunitesSeeder::class,
-            RestaurantSeeder::class,
+            CategorySeeder::class,
         ]);
     }
 }

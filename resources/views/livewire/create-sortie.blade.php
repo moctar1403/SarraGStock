@@ -46,7 +46,8 @@
         <!-- Quantité disponible -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Quantité disponible') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" step="any"
                    class="block mt-1 rounded-md border-gray-300 w-64 bg-gray-100 @error('sor_qte_dispo') border-red-500 bg-red-100 @enderror"
                    wire:model="sor_qte_dispo" 
                    name="sor_qte_dispo" 
@@ -59,7 +60,8 @@
         <!-- Quantité à sortir -->
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Quantité à sortir') }}" />
-            <input type="text"
+            {{-- CORRECTION : type="number" --}}
+            <input type="number" step="any" min="0"
                    class="block mt-1 rounded-md border-gray-300 w-64 @error('sor_qte') border-red-500 bg-red-100 @enderror"
                    wire:model="sor_qte" 
                    name="sor_qte">

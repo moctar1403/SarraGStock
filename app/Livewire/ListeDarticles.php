@@ -15,30 +15,62 @@ class ListeDarticles extends Component
 {
     use WithPagination;
     public $search = '';
+    
     use WithDelete {
         delete as protected traitDelete;
     }
+
     public function delete()
     {
-        $darticle=Darticle::where('id','=',$this->deleteId)->first();
-         //deleting
-        $darticle->delete();
-        //tracing
-        $data="Suppresion de l'article id ".$darticle->id." ";
-        $model="App\Models\Darticle";
-        trace($data,$model);
-        return redirect()->route('darticles.index')->with('success', __('Configuration détail article supprimée'));        
-    }
-    public function render()
-    { 
-        if (!empty($this->search)) {
-            $darticles = Darticle::where('dar_principal', 'like', '%' . $this->search . '%')
-                                ->orWhere('dar_detail', 'like', '%' . $this->search . '%')
-                                ->paginate(10);
-        }else{
-            $darticles = Darticle::paginate(10);
+        $darticle = Darticle::find($this->deleteId);
+        
+        if (!$darticle) {
+            return redirect()->route('darticles.index')->with('danger', __('Configuration introuvable.'));
         }
 
-        return view('livewire.liste-darticles',compact('darticles'));
+        // 1. Récupérer l'article de détail AVANT de supprimer la liaison
+        $articleDetail = Article::find($darticle->dar_detail);
+
+        if ($articleDetail) {
+            // 2. Remettre l'unité à "Unité" (ID 1)
+            // On peut chercher par nom pour être plus sûr, mais l'ID 1 est généralement "Unité"
+            $uniteNormale = Unite::where('unit_lib', 'like', '%unité%')
+                                  ->where('unit_lib', 'not like', '%détail%')
+                                  ->first();
+            
+            $articleDetail->ar_unite = $uniteNormale ? $uniteNormale->id : 1;
+            $articleDetail->save();
+        }
+
+        // 3. Supprimer la liaison
+        $darticle->delete();
+        
+        // Tracing
+        $data = "Suppression de la liaison d'article de détail id " . $darticle->id;
+        $model = "App\Models\Darticle";
+        trace($data, $model);
+        
+        return redirect()->route('darticles.index')->with('success', __('La liaison est supprimée et l\'article a retrouvé son unité d\'origine.'));        
+    }
+
+        public function render()
+    { 
+        $query = Darticle::query();
+
+        if (!empty($this->search)) {
+            $query->whereHas('articlePrincipal', function($q) {
+                $q->where('ar_lib', 'like', '%' . $this->search . '%')
+                  ->orWhere('ar_reference', 'like', '%' . $this->search . '%')
+                  ->orWhere('ar_codebarre', 'like', '%' . $this->search . '%');
+            })->orWhereHas('articleDetail', function($q) {
+                $q->where('ar_lib', 'like', '%' . $this->search . '%')
+                  ->orWhere('ar_reference', 'like', '%' . $this->search . '%')
+                  ->orWhere('ar_codebarre', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        $darticles = $query->orderBy('id')->paginate(10);
+
+        return view('livewire.liste-darticles', compact('darticles'));
     }
 }

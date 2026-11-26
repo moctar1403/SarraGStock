@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-// use App\Models\Unite;
 use App\Models\Article;
 use Livewire\Component;
 use App\Models\Entrstock;
@@ -10,82 +9,120 @@ use App\Models\Sortstock;
 use App\Models\Listedetail;
 use Livewire\WithPagination;
 use App\Livewire\Traits\WithDelete;
+use Illuminate\Support\Carbon;
 
 class OperationsDetails extends Component
 {
     use WithPagination;
-    public $search = '';
-   use WithDelete {
+    
+    use WithDelete {
         delete as protected traitDelete;
     }
+
+    public $search = '';
+    public $date_debut;
+    public $date_fin;
+
+    public function mount()
+    {
+        $this->date_debut = Carbon::today()->format('Y-m-d');
+        $this->date_fin = Carbon::today()->format('Y-m-d');
+    }
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingDateDebut()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingDateFin()
+    {
+        $this->resetPage();
+    }
+
     public function delete()
     {
-        $listedetail=Listedetail::where('id','=',$this->deleteId)->first();
-         //deleting
-         $ar_principal=Article::where('id',$listedetail->lds_principal)->first();
-         $ar_secondaire=Article::where('id',$listedetail->lds_detail)->first();
-         $entree=Entrstock::where('iddetail',$listedetail->id)->first();
-         $sortie=Sortstock::where('iddetail',$listedetail->id)->first();
-         if ($ar_principal and $ar_secondaire) {
-                //verification si la quantité de détail existe 
-            if ($ar_secondaire->ar_qte<$listedetail->lds_qte_ds) {
-                return redirect()->route('listedetails.operation')->with('danger', __('cette opération ne peut pas être executée car la quantité de détail est supérieur à la quantité réel'));
+        $listedetail = Listedetail::find($this->deleteId);
+        
+        if (!$listedetail) {
+            return redirect()->route('darticles.listedetails.operation')->with('danger', 'Opération introuvable.');
+        }
+
+        $ar_principal = Article::find($listedetail->lds_principal);
+        $ar_secondaire = Article::find($listedetail->lds_detail);
+        $entree = Entrstock::where('iddetail', $listedetail->id)->first();
+        $sortie = Sortstock::where('iddetail', $listedetail->id)->first();
+        
+        if ($ar_principal && $ar_secondaire) {
+            // Vérification si la quantité de détail existe 
+            if ($ar_secondaire->ar_qte < $listedetail->lds_qte_ds) {
+                return redirect()->route('darticles.listedetails.operation')->with('danger', __('Cette opération ne peut pas être exécutée car la quantité de détail est supérieure à la quantité réelle.'));
             } else {
-                //suppression de la qte de détail sur l"article secondaire
-                $ar_secondaire->ar_qte-=$listedetail->lds_qte_ds;
+                // Suppression de la qte de détail sur l'article secondaire
+                $ar_secondaire->ar_qte -= $listedetail->lds_qte_ds;
                 $ar_secondaire->save();
-                //ajout de la qte de détail sur l"article primaire
-                $ar_principal->ar_qte+=$listedetail->lds_qte_pr;
+                // Ajout de la qte de détail sur l'article primaire
+                $ar_principal->ar_qte += $listedetail->lds_qte_pr;
                 $ar_principal->save();
                 
-                //suppression l'enregistrement dans la table entree
+                // Suppression l'enregistrement dans la table entree
                 if ($entree) {
-                    # code...
                     $entree->delete();
                 }
-                //suppression l'enregistrement dans la table sortie
+                // Suppression l'enregistrement dans la table sortie
                 if ($sortie) {
                     $sortie->delete();
                 }
-                //suppression de la liste de detail
+                // Suppression de la liste de detail
                 if ($listedetail) {
-                    # code...
                     $listedetail->delete();
                 }
-                //tracing
-                $data="Suppresion de l'article id ".$listedetail->id." ";
-                $model="App\Models\Listedetail";
-                trace($data,$model);
-                return redirect()->route('listedetails.operation')->with('success', __("L'opération de détail article est supprimée"));
-            }
-         } else {
-            return redirect()->route('listedetails.operation')->with('danger', 'il y a une erreur');
-         }
-         
+                // Tracing
+                $data = "Suppression de l'article id " . $listedetail->id . " ";
+                $model = "App\Models\Listedetail";
+                trace($data, $model);
                 
+                return redirect()->route('darticles.listedetails.operation')->with('success', __("L'opération de détail article est supprimée"));
+            }
+        } else {
+            return redirect()->route('darticles.listedetails.operation')->with('danger', 'Il y a une erreur');
+        }
     }
+    
     public function render()
     { 
-        if (!empty($this->search)) {
-            $listedetails1 = Listedetail::leftJoin('articles','listedetails.lds_principal','=','articles.id')
-                                        ->select('listedetails.*', 'articles.ar_lib')
-                                        ->where('articles.ar_lib', 'like', '%' . $this->search . '%')
-                                        ->orderByDesc('listedetails.created_at')
-                                        ->paginate(10);                             
-            $listedetails2 = Listedetail::leftJoin('articles','listedetails.lds_detail','=','articles.id')
-                                        ->select('listedetails.*', 'articles.ar_lib')
-                                        ->where('articles.ar_lib', 'like', '%' . $this->search . '%')
-                                        ->orderByDesc('listedetails.created_at')
-                                        ->paginate(10);
-            if ($listedetails1->count()>0) {
-                $listedetails = $listedetails1; 
-            }
-            else {
-                $listedetails =$listedetails2; 
-            }                                                                                 
-        }else{
-            $listedetails = Listedetail::orderByDesc('listedetails.created_at')->paginate(10); 
+        $query = Listedetail::query();
+
+        // Filtre par date
+        if ($this->date_debut && $this->date_fin) {
+            $query->whereDate('created_at', '>=', $this->date_debut)
+                  ->whereDate('created_at', '<=', $this->date_fin);
         }
-        return view('livewire.operations-details',compact('listedetails'));
+
+        // Filtre par recherche
+        if (!empty($this->search)) {
+            $query->where(function($q) {
+                // Recherche sur l'article principal
+                $q->whereHas('articlePrincipal', function($sub) {
+                    $sub->where('ar_lib', 'like', '%' . $this->search . '%')
+                        ->orWhere('ar_reference', 'like', '%' . $this->search . '%')
+                        ->orWhere('ar_codebarre', 'like', '%' . $this->search . '%');
+                })
+                // OU recherche sur l'article de détail
+                ->orWhereHas('articleDetail', function($sub) {
+                    $sub->where('ar_lib', 'like', '%' . $this->search . '%')
+                        ->orWhere('ar_reference', 'like', '%' . $this->search . '%')
+                        ->orWhere('ar_codebarre', 'like', '%' . $this->search . '%');
+                });
+            });
+        }
+
+        $listedetails = $query->orderByDesc('created_at')->paginate(10); 
+
+        return view('livewire.operations-details', compact('listedetails'));
     }
 }

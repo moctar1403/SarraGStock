@@ -13,7 +13,7 @@ use Exception;
 class CreateArticleHorsStock extends Component
 {
     public $ar_lib;
-    public $ar_description;
+    public $ar_description= "";
     public $ar_reference = "";
     public $ar_codebarre = "";
     public $ar_prix_vente;
@@ -23,7 +23,7 @@ class CreateArticleHorsStock extends Component
     {
         $rules = [
             'ar_lib' => 'string|required|unique:articles,ar_lib',
-            'ar_description' => 'string|required',
+            'ar_description' => 'string',
             'ar_prix_vente' => 'numeric|required|gt:0',
             'categorie_id' => 'required|exists:categories,id',
         ];
@@ -45,6 +45,8 @@ class CreateArticleHorsStock extends Component
             'ar_lib.unique' => 'Ce nom d\'article existe déjà.',
             'ar_lib.required' => 'Le libellé est obligatoire.',
             'ar_prix_vente.required' => 'Le prix de vente est obligatoire.',
+            'ar_prix_vente.numeric' => 'Le prix de vente doit être un nombre.',
+            'ar_prix_vente.gt' => 'Le prix de vente doit être supérieur à 0.',
             'categorie_id.required' => 'La catégorie est obligatoire.',
         ];
     }

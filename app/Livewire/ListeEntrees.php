@@ -2,20 +2,43 @@
 
 namespace App\Livewire;
 
-use App\Models\Vente;
+use App\Livewire\Traits\WithDelete;
 use App\Models\Article;
-use Livewire\Component;
 use App\Models\Entrstock;
 use App\Models\Fournisseur;
+use App\Models\Vente;
+use Illuminate\Support\Carbon;
+use Livewire\Component;
 use Livewire\WithPagination;
-use App\Livewire\Traits\WithDelete;
 
 class ListeEntrees extends Component
 {
     use WithPagination;
-    public $search = '';
     use WithDelete {
         delete as protected traitDelete;
+    }
+    public $search = '';
+    public $date_debut;
+    public $date_fin;
+    public function mount()
+    {
+        // Initialisation des dates au jour courant
+        $this->date_debut = Carbon::today()->format('Y-m-d');
+        $this->date_fin = Carbon::today()->format('Y-m-d');
+    }
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+    public function updatingDateDebut()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingDateFin()
+    {
+        $this->resetPage();
     }
     public function delete()
     {
@@ -53,27 +76,34 @@ class ListeEntrees extends Component
     }
     public function render()
     {
-        if (!empty($this->search)) {
-            $entrees = Entrstock::leftJoin('fournisseurs','entrstocks.ent_fournisseur','=','fournisseurs.id')
-                                 ->leftJoin('articles','entrstocks.article_id','=','articles.id')
-                                 ->where('articles.gerer_stock','1')
-                                 ->select('entrstocks.*', 'fournisseurs.four_nom','articles.ar_lib','articles.ar_unite')
-                                ->where('articles.ar_lib', 'like', '%' . $this->search . '%')
-                                ->orWhere('fournisseurs.four_nom', 'like', '%' . $this->search . '%')
-                                ->orWhere('entrstocks.ent_qte', 'like', '%' . $this->search . '%')
-                                ->orWhere('entrstocks.ent_prix_achat', 'like', '%' . $this->search . '%')
-                                ->orWhere('entrstocks.ent_prix_vente', 'like', '%' . $this->search . '%')
-                                ->orWhere('entrstocks.ent_date', 'like', '%' . $this->search . '%')
-                                ->paginate(10);
-        }else{
-            $entrees = Entrstock::leftJoin('fournisseurs','entrstocks.ent_fournisseur','=','fournisseurs.id')
-                                 ->leftJoin('articles','entrstocks.article_id','=','articles.id')
-                                 ->where('articles.gerer_stock','1')
-                                 ->select('entrstocks.*', 'fournisseurs.four_nom','articles.ar_lib','articles.ar_unite')
-                                 ->orderByDesc('entrstocks.updated_at')
-                                 ->paginate(10);
-                                 //dd($entrees);
+        $query = Entrstock::with(['article', 'fournisseur'])
+            ->whereHas('article', function($q) {
+                $q->where('gerer_stock', 1);
+            });
+
+        // Filtre par date
+        if ($this->date_debut && $this->date_fin) {
+            $query->whereDate('ent_date', '>=', $this->date_debut)
+                  ->whereDate('ent_date', '<=', $this->date_fin);
         }
-        return view('livewire.liste-entrees',compact('entrees'));
+
+        // Filtre par recherche (texte)
+        if (!empty($this->search)) {
+            $query->where(function($q) {
+                $q->whereHas('article', function($sub) {
+                    $sub->where('ar_lib', 'like', '%' . $this->search . '%');
+                })
+                ->orWhereHas('fournisseur', function($sub) {
+                    $sub->where('four_nom', 'like', '%' . $this->search . '%');
+                })
+                ->orWhere('ent_qte', 'like', '%' . $this->search . '%')
+                ->orWhere('ent_prix_achat', 'like', '%' . $this->search . '%')
+                ->orWhere('ent_prix_vente', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        $entrees = $query->orderByDesc('updated_at')->paginate(10);
+
+        return view('livewire.liste-entrees', compact('entrees'));
     }
 }
