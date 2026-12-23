@@ -55,7 +55,7 @@
                     </div>
 
                     <div class="ml-4 text-center text-sm text-gray-500 sm:text-right sm:ml-0">
-                        SARRAGSTOCK application de gestion comerciale et de stocks V 1.0 (IT SERVICES MAURITANIE sarl) {{now()->format('Y')}}.
+                        SARRAGSTOCK application de gestion comerciale et de stocks Version {{ config('app.version') }} (IT SERVICES MAURITANIE sarl) {{now()->format('Y')}}.
                     </div>
                 </div>
             </div>

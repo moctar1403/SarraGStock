@@ -34,8 +34,7 @@ class ListeRemboursement extends Component
         // (Puisque c'était un remboursement, on avait augmenté sa situation. Donc on la diminue à nouveau)
         $current_client = Client::where('id', '=', $remboursement->client_id)->first();
         if ($current_client) {
-            // $current_client->cli_situation -= $remboursement->rem_montant;
-            $current_client->cli_situation += $remboursement->rem_montant; 
+            $current_client->cli_situation -= $remboursement->rem_montant; 
             $current_client->save();
         }
 
@@ -44,9 +43,12 @@ class ListeRemboursement extends Component
         $current_methode = Methode::where('id', $remboursement->rem_type_p)->first();
         if ($current_methode) {
             $current_methode->meth_solder += $remboursement->rem_montant;
-            $current_methode->meth_soldev += $remboursement->rem_montant;
             $current_methode->save();
         }
+        //actualisation la methode credit
+        $credit_methode=Methode::where('meth_nom','like','credit')->first();
+        $credit_methode->meth_solder-=$remboursement->rem_montant;
+        $credit_methode->save();
 
         // 3. Suppression des opérations liées (table operats)
         $operats = Operat::where('operat_re_id', '=', $remboursement->id)->get();

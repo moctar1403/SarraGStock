@@ -76,7 +76,7 @@
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->four_societe }}</td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->four_civilite) }}</td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">
-                                            <span class="number-cell">{!! format_number($item->four_tel) !!}</span>
+                                            <span class="number-cell">{!! $item->four_tel !!}</span>
                                         </td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->four_adresse }}</td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->four_email }}</td>

@@ -9,7 +9,7 @@
             
             <select id="client_id"
                     class="block mt-1 rounded-md border-gray-300 w-64 @error('client_id') border-red-500 bg-red-100 @enderror"
-                    wire:model.live='client_id'>
+                    wire:model.live='client_id' wire:click="resetSearchClient">
                 <option value="">{{ __('------') }}</option>
                 @foreach ($clientsList as $item)
                     <option value="{{ $item->id }}">{{ $item->cli_nom }}</option>

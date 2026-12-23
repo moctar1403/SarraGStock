@@ -83,4 +83,8 @@ class ClientController extends Controller
     {
         //
     }
+    public function details(Client $client)
+    {
+         return view('clients.details', compact('client'));
+    }
 }

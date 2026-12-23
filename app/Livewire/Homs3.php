@@ -2,10 +2,12 @@
 namespace App\Livewire;
 
 use App\Models\Charge;
+use App\Models\EncaissementFournisseur;
 use App\Models\Facture;
 use App\Models\Methode;
 use App\Models\Payement;
 use App\Models\Payfournisseur;
+use App\Models\Remboursement;
 use App\Models\Remise;
 use App\Models\Sortstock;
 use App\Models\Vente;
@@ -20,6 +22,8 @@ class Homs3 extends Component
     public $espece_id;
     public $paiement_cli=0;
     public $paiement_four=0;
+    public $encaissement_four=0;
+    public $rem_cli=0;
     public $pertes=0;
     public $remises=0;
     public $ventes_sum=0;
@@ -96,10 +100,18 @@ class Homs3 extends Component
         $this->paiement_cli=Payement::whereDate('pay_date','>=', $this->date1)
                                 ->whereDate('pay_date','<=', $this->date2)
                                 ->sum('pay_montant');   
+        // 4.1 Rembourssements cli
+        $this->rem_cli=Remboursement::whereDate('rem_date','>=', $this->date1)
+                                ->whereDate('rem_date','<=', $this->date2)
+                                ->sum('rem_montant');   
 
         $this->paiement_four=Payfournisseur::whereDate('fpay_date','>=', $this->date1)
                                 ->whereDate('fpay_date','<=', $this->date2)
-                                ->sum('fpay_montant');   
+                                ->sum('fpay_montant'); 
+                                // 4.2 encaissements four  
+        $this->encaissement_four=EncaissementFournisseur::whereDate('enc_date','>=', $this->date1)
+                                ->whereDate('enc_date','<=', $this->date2)
+                                ->sum('enc_montant');   
 
         // 5. Coût de revient et Pertes
         $this->p_achat_t= Sortstock::where('sor_motif','=','vente')

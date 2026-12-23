@@ -30,7 +30,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($historique as $item)
+                        @forelse($historique as $item)
                             <tr class="border-b hover:bg-gray-50">
                                 <td class="px-4 py-2 text-sm text-gray-700">{{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y H:i') }}</td>
                                 <td class="px-4 py-2">
@@ -43,7 +43,13 @@
                                     {!! format_number($item['montant']) !!}
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-gray-500">
+                                    {{ __('Aucun mouvement trouvé pour ce fournisseur.') }}
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

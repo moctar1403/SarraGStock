@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Vente;
-use App\Models\Methode;
-use Illuminate\Http\Request;
 use App\helpers;
+use App\Models\Methode;
+use App\Models\Operat;
+use App\Models\Vente;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MethodesController extends Controller
 {
@@ -88,11 +90,6 @@ class MethodesController extends Controller
             }
             
         }
-        
-    //     Request::macro('checkbox', function ($key, $checked = 1, $notChecked = 0) {
-    //         return $this->input($key) ? $checked : $notChecked;
-    //    });
-        //dd($request->checkbox('meth_active', '1', '0'));
         $request->validate([
             'meth_nom'=>[
                 'required',
@@ -118,5 +115,50 @@ class MethodesController extends Controller
     public function destroy(Article $article)
     {
         //
+    }
+    public function resetSolde($id)
+    {
+        $methode = Methode::findOrFail($id);
+        // SÉCURITÉ : On empêche la réinitialisation de la méthode Crédit
+        if (stripos($methode->meth_nom, 'crédit') !== false || stripos($methode->meth_nom, 'credit') !== false) {
+            return redirect()->route('methodes.index')->with('danger', 'La méthode Crédit ne peut pas être réinitialisée car elle représente les créances clients. Utilisez plutôt la gestion des remboursements.');
+        }
+        DB::beginTransaction();
+        try {
+            $soldeReel = $methode->meth_solder;
+            $soldeVentes = $methode->meth_soldev;
+    
+            if ($soldeReel != 0) {
+                Operat::create([
+                    'operat_meth_id' => $methode->id,
+                    'operat_vent_id' => 0,
+                    'operat_tr_id' => 0,
+                    'operat_montant' => -$soldeReel,
+                    'operat_type' => 'ajustement_reel',
+                ]);
+            }
+    
+            if ($soldeVentes != 0) {
+                Operat::create([
+                    'operat_meth_id' => $methode->id,
+                    'operat_vent_id' => 0,
+                    'operat_tr_id' => 0,
+                    'operat_montant' => -$soldeVentes,
+                    'operat_type' => 'ajustement_ventes',
+                ]);
+            }
+    
+            $methode->meth_solder = 0;
+            $methode->meth_soldev = 0;
+            $methode->save();
+    
+            trace("Réinitialisation des soldes de la méthode " . $methode->meth_nom, "App\Models\Methode");
+    
+           DB::commit();
+            return redirect()->route('methodes.index')->with('success', 'Soldes réinitialisés avec succès pour ' . $methode->meth_nom);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return redirect()->route('methodes.index')->with('danger', 'Erreur : ' . $e->getMessage());
+        }
     }
 }

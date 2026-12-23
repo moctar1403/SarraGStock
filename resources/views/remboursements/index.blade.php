@@ -3,6 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center">
             {{ __('Liste des remboursements') }}
         </h2>
+        @include('navs.nav_tiers')
     </x-slot>
 
     <div class="py-12">

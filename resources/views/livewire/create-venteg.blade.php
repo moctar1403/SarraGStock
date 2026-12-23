@@ -141,7 +141,7 @@
                                             @else
                                                 <input type="text"
                                                        class="block mt-1 rounded-md border-gray-300 w-full @error('vgs.'.$index.'.code_barre') border-red-500 bg-red-100 @enderror"
-                                                       wire:model.live.debounce.500ms="vgs.{{ $index }}.code_barre"
+                                                       wire:model.live.debounce.300ms="vgs.{{ $index }}.code_barre"
                                                        placeholder="{{ __('Id,Réf,CB') }}">    
                                             @endif
                                             @error('vgs.'.$index.'.article_id')

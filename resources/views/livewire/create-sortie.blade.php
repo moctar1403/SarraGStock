@@ -9,7 +9,7 @@
             
             <select id="article_id"
                     class="block mt-1 rounded-md border-gray-300 w-64 @error('article_id') border-red-500 bg-red-100 @enderror"
-                    wire:model.live='article_id'>
+                    wire:model.live='article_id' wire:click="resetSearchArticle">
                 <option value="0">{{ __('------') }}</option>
                 @foreach ($articlesList as $item)
                     <option value="{{ $item->id }}">{{ $item->ar_lib }}</option>

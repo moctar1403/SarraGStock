@@ -37,3 +37,4 @@ Pour faciliter la navigation, ce guide est découpé par modules. Cliquez sur un
 ---
 💡 **Besoin d'aide ?** 
 Si vous rencontrez un problème avec l'application, veuillez contacter votre administrateur système.
+Consultez notre page [Contact](/documentation/contact) pour nous joindre.

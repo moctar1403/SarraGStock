@@ -18,6 +18,15 @@
             @error('fournisseur_id')
                 <div class="text-red-500 mt-1">{{ $message }}</div>
             @enderror
+
+            {{-- NOUVEAU : Recherche rapide --}}
+            <div class="mt-2 text-green-500">
+                {{ __('Recherche rapide du fournisseur') }}
+            </div>
+            <input type="text"
+                   placeholder="{{ __('Id, Tél, Email') }}"
+                   class="w-64 block mt-1 rounded-md border-gray-300"
+                   wire:model.live="recherche_fournisseur">
         </div>
 
         <!-- Montant -->
@@ -33,27 +42,27 @@
                 </p>
             @endif
             
-            <input type="text"
-                   class="block mt-1 rounded-md border-gray-300 w-64 @error('fpay_montant') border-red-500 bg-red-100 @enderror"
-                   wire:model.live="fpay_montant" 
-                   name="fpay_montant">
-            @error('fpay_montant')
+            <input type="number" step="any" min="0"
+                   class="block mt-1 rounded-md border-gray-300 w-64 @error('enc_montant') border-red-500 bg-red-100 @enderror"
+                   wire:model.live="enc_montant" 
+                   name="enc_montant">
+            @error('enc_montant')
                 <div class="text-red-500 mt-1">{{ $message }}</div>
             @enderror
         </div>
 
         <!-- Type de paiement -->
         <div class="p-5 flex flex-col">
-            <label for="fpay_type_p">{{ __('Moyen de l\'encaissement') }}</label>
-            <select id="fpay_type_p"
-                    class="block mt-1 rounded-md border-gray-300 w-64 @error('fpay_type_p') border-red-500 bg-red-100 @enderror"
-                    wire:model.live='fpay_type_p'>
+            <label for="enc_type_p">{{ __('Moyen de l\'encaissement') }}</label>
+            <select id="enc_type_p"
+                    class="block mt-1 rounded-md border-gray-300 w-64 @error('enc_type_p') border-red-500 bg-red-100 @enderror"
+                    wire:model.live='enc_type_p' wire:click="resetSearchFournisseur">
                 <option value="">{{ __('------') }}</option>
                 @foreach ($methodesList as $item)
                     <option value="{{ $item->id }}">{{ __($item->meth_nom) }}</option>
                 @endforeach
             </select>
-            @error('fpay_type_p')
+            @error('enc_type_p')
                 <div class="text-red-500 mt-1">{{ $message }}</div>
             @enderror
         </div>
@@ -62,17 +71,17 @@
         <div class="p-5 flex flex-col">
             <x-label value="{{ __('Date') }}" />
             <input type="date"
-                   class="block mt-1 rounded-md border-gray-300 w-64 @error('fpay_date') border-red-500 bg-red-100 @enderror"
-                   wire:model="fpay_date" 
-                   name="fpay_date">
-            @error('fpay_date')
+                   class="block mt-1 rounded-md border-gray-300 w-64 @error('enc_date') border-red-500 bg-red-100 @enderror"
+                   wire:model="enc_date" 
+                   name="enc_date">
+            @error('enc_date')
                 <div class="text-red-500 mt-1">{{ $message }}</div>
             @enderror
         </div>
 
         <!-- Boutons d'action -->
         <div class="p-5 flex justify-between items-center bg-gray-100 rounded-b-lg">
-            <a href="{{ route('tiers.fournisseurs.pindex') }}" 
+            <a href="{{ route('tiers.fournisseurs.encaisse_index') }}" 
                class="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-sm text-white transition">
                 {{ __('Annuler') }}
             </a>

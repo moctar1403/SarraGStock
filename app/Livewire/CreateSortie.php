@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Traits\WithQuickSearchArticle; // <-- IMPORT AJOUTÉ
 use App\Models\Unite;
 use App\Models\Article;
 use Livewire\Component;
@@ -12,10 +13,14 @@ use Exception;
 
 class CreateSortie extends Component
 {
-    public $article_id='0';
-    public $recherche_article;
+    use WithQuickSearchArticle; // <-- TRAIT AJOUTÉ
+
+    // public $article_id='0'; // <-- Géré par le trait
+    // public $recherche_article; // <-- Géré par le trait
+    // public $current_article=null; // <-- Géré par le trait
+
     public $sor_qte;
-    public $sor_qte_dispo;
+    public $sor_qte_dispo=0;
     public $sor_prix_achat;
     public $sor_prix_vente;
     public $sor_date;
@@ -23,18 +28,41 @@ class CreateSortie extends Component
     public $sor_motif="perte";
     public $current_unite;
     public $ar_unite=1;
-    public $current_article=null;
 
     public function mount()
     {
         $this->sor_date = now()->format('Y-m-d');
     }
+    // SURCHARGE : On ajoute la condition ar_qte > 0 pour les sorties
+    public function updatedRechercheArticle($value)
+    {
+        if (empty($value)) {
+            $this->isSearchingArticle = false;
+            $this->article_id = '0';
+            $this->current_article = null;
+            return;
+        }
 
-    public function clickArticle(){
-        $this->recherche_article="";
+        // Filtre spécifique à CreateSortie : uniquement les articles avec du stock
+        $article = Article::where('gerer_stock', 1)
+                          ->where('ar_qte', '>', 0) // <-- CONDITION AJOUTÉE
+                          ->where(function($q) use ($value) {
+                              $q->where('id', $value)
+                                ->orWhere('ar_reference', $value)
+                                ->orWhere('ar_codebarre', $value);
+                          })
+                          ->first();
+
+        if ($article) {
+            $this->isSearchingArticle = true;
+            $this->article_id = $article->id;
+            $this->current_article = $article;
+        } else {
+            $this->isSearchingArticle = false;
+            $this->article_id = '0';
+            $this->current_article = null;
+        }
     }
-    
-    public function rechercher_article(){}
 
     public function rules()
     {
@@ -62,10 +90,8 @@ class CreateSortie extends Component
 
         try {
             $sortie->article_id = $this->article_id;
-            // SÉCURITÉ : On force à 0 si vide (même si la validation l'empêche normalement)
             $sortie->sor_qte = ($this->sor_qte !== '' && $this->sor_qte !== null) ? $this->sor_qte : 0;
             
-            // SÉCURITÉ : On s'assure que current_article existe
             if (!$this->current_article) {
                  return redirect()->route('sorties.index')->with('danger', 'Article introuvable.');
             }
@@ -79,13 +105,11 @@ class CreateSortie extends Component
             $sortie->sor_observations = $this->sor_observations;
             $sortie->sor_saisi_par = Auth::user()->id;
             
-            // Mise à jour de la quantité de l'article
             $this->current_article->ar_qte -= $sortie->sor_qte;
             $this->current_article->save();
             
             $sortie->save();
             
-            // Trace
             $data="enregistrement de la sortie en stock id ".$sortie->id. " ";
             $model="App\Models\Sortstock";
             trace($data,$model);
@@ -98,36 +122,25 @@ class CreateSortie extends Component
 
     public function render()
     {
-        if (!empty($this->recherche_article)){
-            $this->article_id=$this->recherche_article;
+        // Le trait gère la recherche rapide de l'article
+
+        if ($this->article_id == '0' || $this->article_id == null) {
+            $this->current_article = null;
         }
-        
-        $this->current_article=Article::where('id',$this->article_id)
-                                        ->orWhere('ar_reference',$this->article_id)
-                                        ->orWhere('ar_codebarre',$this->article_id)
-                                        ->where('ar_qte','>','0')
-                                        ->first();
-        if ($this->current_article){
-            $this->article_id=$this->current_article->id;
-        }                                
-        
-        if ($this->article_id=='0') {
-            $this->current_article=null;
-        }
-        
-        if($this->current_article){
-            $this->sor_qte_dispo=$this->current_article->ar_qte;
-        }else{
-            $this->sor_qte_dispo=0;
-        }
-        
-        // L'unité de l'article
+
         if ($this->current_article) {
-            $this->current_unite=Unite::where('id',$this->current_article->ar_unite)->first();
-            $this->ar_unite=$this->current_unite->id;
+            $this->sor_qte_dispo = $this->current_article->ar_qte;
+            $this->current_unite = Unite::where('id', $this->current_article->ar_unite)->first();
+            if ($this->current_unite) {
+                $this->ar_unite = $this->current_unite->id;
+            }
+        } else {
+            $this->sor_qte_dispo = 0;
         }
         
-        $articlesList=Article::orderBy('id')->where('gerer_stock','1')->get();
-        return view('livewire.create-sortie',compact('articlesList'));
+        $articlesList = Article::orderBy('id')
+                                ->where('gerer_stock', '1')
+                                ->where('ar_qte','>', '0')->get();
+        return view('livewire.create-sortie', compact('articlesList'));
     }
 }

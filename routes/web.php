@@ -8,6 +8,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\DarticleController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EncaissementController;
 use App\Http\Controllers\EntreeController;
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\FournisseurController;
@@ -28,7 +29,6 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VenteController;
 use App\Livewire\ClotureCaisse;
 use App\Livewire\CreateEncaissementFournisseur;
-// use App\Livewire\CreateRemboursement;
 use App\Livewire\DetailsCaisse;
 use App\Livewire\HistoriqueCaisses;
 use App\Livewire\ListeEncaissement;
@@ -153,14 +153,17 @@ Route::middleware([
         Route::get('/edit-fournisseur/{fournisseur}', [FournisseurController::class, 'edit'])->name('tiers.fournisseurs.edit');
         
         // Encaissements Fournisseurs
-        Route::get('/encaissement', CreateEncaissementFournisseur::class)->name('tiers.fournisseurs.encaisse');
+        Route::get('/encaissement', [EncaissementController::class,'create'])->name('tiers.fournisseurs.encaisse');
+        // Route::get('/encaissement', CreateEncaissementFournisseur::class)->name('tiers.fournisseurs.encaisse');
     });
     
-    Route::get('/encaissements', ListeEncaissement::class)->name('tiers.fournisseurs.encaisse_index');
+    Route::get('/encaissements', [EncaissementController::class, 'index'])->name('tiers.fournisseurs.encaisse_index');
 
     // --- DETAILS TIERS ---
-    Route::get('/clients/{id}/details', \App\Livewire\DetailsClient::class)->name('tiers.clients.details');
-    Route::get('/fournisseurs/{id}/details', \App\Livewire\DetailsFournisseur::class)->name('tiers.fournisseurs.details');
+    Route::get('/clients/{client}/details', [ClientController::class,'details'])->name('tiers.clients.details');
+    Route::get('/fournisseurs/{fournisseur}/details', [FournisseurController::class,'details'])->name('tiers.fournisseurs.details');
+    // Route::get('/clients/{id}/details', \App\Livewire\DetailsClient::class)->name('tiers.clients.details');
+    // Route::get('/fournisseurs/{id}/details', \App\Livewire\DetailsFournisseur::class)->name('tiers.fournisseurs.details');
 
     // --- USERS ---
     Route::prefix('users')->group(function () {
@@ -177,7 +180,8 @@ Route::middleware([
         Route::post('/create-methode', [MethodesController::class, 'store'])->name('methodes.store');
         Route::get('/edit-methode/{methode}', [MethodesController::class, 'edit'])->name('methodes.edit');
         Route::post('/update-methode/{methode}', [MethodesController::class, 'update'])->name('methodes.update');
-    });
+        Route::get('/{id}/reset', [MethodesController::class, 'resetSolde'])->name('methodes.reset');
+        });
 
     // --- MENUS ---
     Route::prefix('menus')->group(function () {
@@ -321,6 +325,7 @@ Route::middleware([
             'remboursements' => $folder . 'modules/remboursements.md',
             'journal-mouvements' => $folder . 'modules/journal-mouvements.md',
             'charges' => $folder . 'modules/charges.md',
+            'contact' => $folder . 'modules/contact.md',
         ];
         if (!array_key_exists($page, $allowedPages)) { abort(404); }
         $path = base_path($allowedPages[$page]);

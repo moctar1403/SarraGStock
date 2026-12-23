@@ -40,12 +40,12 @@
                             <tbody>
                                 @forelse ($encaissements as $item)
                                     <tr class="border-b-2 border-gray-100 hover:bg-gray-50" style="vertical-align:middle">
-                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->four_nom }}</td>
+                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ $item->fournisseur->four_nom ?? 'N/A' }}</td>
                                         <td class="text-sm font-medium text-gray-900 px-2 py-2">
-                                            <span class="number-cell">{!! format_number($item->fpay_montant) !!}</span>
+                                            <span class="number-cell">{!! format_number($item->enc_montant) !!}</span>
                                         </td>
-                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->meth_nom) }}</td>
-                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ \Carbon\Carbon::parse($item->fpay_date)->format('d/m/Y') }}</td>
+                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ __($item->methode->meth_nom ?? 'N/A') }}</td>
+                                        <td class="text-sm font-medium text-gray-900 px-2 py-2">{{ \Carbon\Carbon::parse($item->enc_date)->format('d/m/Y') }}</td>
                                         
                                         {{-- Actions --}}
                                         <td class="text-sm font-medium text-center whitespace-nowrap">

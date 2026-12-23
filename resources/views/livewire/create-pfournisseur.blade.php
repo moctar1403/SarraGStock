@@ -9,7 +9,7 @@
             
             <select id="fournisseur_id"
                     class="block mt-1 rounded-md border-gray-300 w-64 @error('fournisseur_id') border-red-500 bg-red-100 @enderror"
-                    wire:model.live='fournisseur_id'>
+                    wire:model.live='fournisseur_id' wire:click="resetSearchFournisseur">
                 <option value="">{{ __('------') }}</option>
                 @foreach ($fournisseursList as $item)
                     <option value="{{ $item->id }}">{{ $item->four_nom }}</option>
@@ -54,19 +54,6 @@
                 <div class="text-red-500 mt-1">{{ $message }}</div>
             @enderror
         </div>
-
-        <!-- Frais -->
-        <div class="p-5 flex flex-col">
-            <x-label value="{{ __('Frais') }}" />
-            <input type="text"
-                   class="block mt-1 rounded-md border-gray-300 w-64 @error('fpay_frais') border-red-500 bg-red-100 @enderror"
-                   wire:model.live="fpay_frais" 
-                   name="fpay_frais">
-            @error('fpay_frais')
-                <div class="text-red-500 mt-1">{{ $message }}</div>
-            @enderror
-        </div>
-
         <!-- Type de paiement -->
         <div class="p-5 flex flex-col">
             <label for="fpay_type_p">{{ __('Type de paiement') }}</label>

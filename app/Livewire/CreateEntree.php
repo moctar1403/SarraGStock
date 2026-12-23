@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Traits\WithQuickSearchArticle; // <-- IMPORT
+use App\Livewire\Traits\WithQuickSearchFournisseur;
 use App\Models\Unite;
 use App\Models\Article;
 use Livewire\Component;
@@ -13,10 +15,15 @@ use Exception;
 
 class CreateEntree extends Component
 {
-    public $article_id='0';
-    public $recherche_article;
-    public $recherche_fournisseur;
+    use WithQuickSearchArticle; // <-- TRAIT
+    use WithQuickSearchFournisseur; // <-- TRAIT
+
+    // public $article_id='0'; // <-- Géré par le trait
+    // public $recherche_article; // <-- Géré par le trait
+    // public $current_article=null; // <-- Géré par le trait
+    // public $current_fournisseur=null; // <-- Géré par le trait
     public $fournisseur_id='0';
+    
     public $ent_qte;
     public $ent_prix_achat=0;
     public $ent_prix_vente=0;
@@ -29,8 +36,6 @@ class CreateEntree extends Component
     public $current_unite;
     public $unite="";
     public $ar_unite=1;
-    public $current_article=null;
-    public $current_fournisseur=null;
     public $ar_prix_achat_total=0;
 
     public $saisie_prix = 'unitaire'; 
@@ -39,24 +44,56 @@ class CreateEntree extends Component
         $this->ent_date = now()->format('Y-m-d');
     }
 
+    // La méthode updatedArticleId() est maintenant gérée par le trait.
+    // On garde juste la logique de mise à jour des prix quand l'article change.
+    // NOTE : On surcharge la méthode du trait pour ajouter notre logique.
     public function updatedArticleId($value)
     {
-        if ($value != '0') {
-            $article = Article::find($value);
-            if ($article) {
-                $this->ent_prix_achat = $article->ar_prix_achat;
-                $this->ent_prix_vente = $article->ar_prix_vente;
-                if ($this->ent_qte > 0) {
-                    $this->ar_prix_achat_total = $article->ar_prix_achat * $this->ent_qte;
-                }
+        // 1. On vide TOUJOURS la recherche lors d'une sélection manuelle
+        //    (que ce soit un article ou l'option vide "-----")
+        if (!$this->isSearchingArticle) {
+            $this->recherche_article = "";
+        }
+        $this->isSearchingArticle = false;
+
+        // 2. Si on a sélectionné l'option vide (0 ou '')
+        if (empty($value) || $value == '0') {
+            $this->current_article = null;
+            $this->ar_lib = "";
+            $this->qute_actuelle = 0;
+            $this->prix_achat_actuel = 0;
+            $this->prix_vente_actuel = 0;
+            $this->ent_prix_achat = 0;
+            $this->ent_prix_vente = 0;
+            $this->ar_prix_achat_total = 0;
+            $this->ar_unite = 1;
+            $this->unite = "";
+            return;
+        }
+
+        // 3. Sinon, on récupère l'article
+        $article = Article::find($value);
+        
+        if ($article) {
+            $this->current_article = $article;
+            $this->ar_lib = $article->ar_lib;
+            $this->qute_actuelle = $article->ar_qte;
+            $this->prix_achat_actuel = $article->ar_prix_achat;
+            $this->prix_vente_actuel = $article->ar_prix_vente;
+            $this->ent_prix_achat = $article->ar_prix_achat;
+            $this->ent_prix_vente = $article->ar_prix_vente;
+            
+            if ($this->ent_qte > 0) {
+                $this->ar_prix_achat_total = $article->ar_prix_achat * $this->ent_qte;
+            }
+            
+            $this->current_unite = Unite::where('id', $article->ar_unite)->first();
+            if ($this->current_unite) {
+                $this->ar_unite = $this->current_unite->id;
+                $this->unite = $this->current_unite->unit_lib;
             }
         }
     }
-
-    public function clickArticle(){ $this->recherche_article=""; }
-    public function rechercher_article(){}
-    public function clickFournisseur(){ $this->recherche_fournisseur=''; }
-    public function rechercher_fournisseur(){}
 
     public function rules()
     {
@@ -85,7 +122,6 @@ class CreateEntree extends Component
     {
         $this->validate();
         try {
-            // SÉCURITÉ : On force les valeurs à 0 si vides
             $entree->article_id = $this->article_id;
             $entree->ent_fournisseur = $this->fournisseur_id;
             $entree->ent_qte = ($this->ent_qte !== '' && $this->ent_qte !== null) ? $this->ent_qte : 0;
@@ -116,31 +152,14 @@ class CreateEntree extends Component
 
     public function render()
     {
-        if (!empty($this->recherche_article)){
-            $this->article_id = $this->recherche_article;
-        }
-        $this->current_article = Article::where('id', $this->article_id)
-                                        ->where('gerer_stock', '1')
-                                        ->orWhere('ar_reference', $this->article_id)
-                                        ->orWhere('ar_codebarre', $this->article_id)
-                                        ->first();
-        if ($this->current_article){
-            $this->article_id = $this->current_article->id;
-        }
-        
-        if (!empty($this->recherche_fournisseur)){
-            $this->fournisseur_id = $this->recherche_fournisseur;
-        }
-        $this->current_fournisseur = Fournisseur::where('id', $this->fournisseur_id)
-                                        ->orWhere('four_tel', $this->fournisseur_id)
-                                        ->orWhere('four_email', $this->fournisseur_id)
-                                        ->first();
-        if ($this->current_fournisseur){
-            $this->fournisseur_id = $this->current_fournisseur->id;
-        }
+        // Le trait gère la recherche d'article et de fournisseur
 
-        if ($this->article_id == '0') { $this->current_article = null; }
-        if ($this->fournisseur_id == '0') { $this->current_fournisseur = null; }
+        if ($this->article_id == '0' || $this->article_id == null) { 
+            $this->current_article = null; 
+        }
+        if ($this->fournisseur_id == '0') { 
+            $this->current_fournisseur = null; 
+        }
 
         // CALCULS SÉCURISÉS
         if (is_numeric($this->ent_qte) && (float)$this->ent_qte > 0) {

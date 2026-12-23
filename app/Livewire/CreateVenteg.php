@@ -204,7 +204,7 @@ class CreateVenteg extends Component
         $fact->fa_num = $fact->id;
         $fact->fa_client = $this->client_id;
         $fact->fa_type_p = $this->paiement_id;
-        $fact->fa_origine = 'classique'; // <-- NOUVEAU
+        $fact->fa_origine = 'classique';
         $fact->fa_tot = $this->total_vente;
         $fact->fa_t_remise = $this->remise;
         $fact->fa_m_remise = $this->mremise;
@@ -246,6 +246,7 @@ class CreateVenteg extends Component
     }
 
     // ==================== MÉTHODES DE RECHERCHE ====================
+        // ==================== MÉTHODES DE RECHERCHE ====================
 
     public function searchArticleByCode($index)
     {
@@ -255,16 +256,25 @@ class CreateVenteg extends Component
 
         $codeBarre = trim($this->vgs[$index]['code_barre'] ?? '');
 
+        // 1. On vide TOUJOURS les champs (sauf code_barre)
+        $this->resetArticleFields($index);
+
         if (empty($codeBarre)) {
-            $this->resetArticleFields($index);
+            $this->calculateTotals();
+            $this->calculateRemise();
             return;
         }
 
-        $article = Article::where('id', $codeBarre)
-            ->orWhere('ar_codebarre', $codeBarre)
-            ->orWhere('ar_reference', $codeBarre)
+        // 2. On cherche l'article
+        $article = Article::where('gerer_stock', 1)
+            ->where(function($q) use ($codeBarre) {
+                $q->where('id', $codeBarre)
+                  ->orWhere('ar_codebarre', $codeBarre)
+                  ->orWhere('ar_reference', $codeBarre);
+            })
             ->first();
 
+        // 3. Si trouvé, on remplit
         if ($article) {
             $this->vgs[$index]['article_id'] = $article->id;
             $this->vgs[$index]['quantite_dispo'] = $article->ar_qte;
@@ -278,11 +288,11 @@ class CreateVenteg extends Component
             if (empty($this->vgs[$index]['ve_quantite']) || $this->vgs[$index]['ve_quantite'] == '0') {
                 $this->vgs[$index]['ve_quantite'] = 1;
             }
-            
-            $this->calculateTotals();
-        } else {
-            $this->resetArticleFields($index);
         }
+
+        // 4. On recalcule
+        $this->calculateTotals();
+        $this->calculateRemise();
     }
 
     public function resetArticleFields($index)
@@ -296,6 +306,39 @@ class CreateVenteg extends Component
         $this->vgs[$index]['ar_unite'] = '1';
         $this->vgs[$index]['ar_unite2'] = '';
     }
+
+    public function updatedVgs($value, $key)
+    {
+        // Recherche par code barre
+        if (str_contains($key, 'code_barre')) {
+            $parts = explode('.', $key);
+            $index = (int)($parts[0] ?? -1);
+            if ($index >= 0 && isset($this->vgs[$index])) {
+                $this->searchArticleByCode($index);
+            }
+        }
+
+        // Sélection manuelle d'article
+        if (str_contains($key, 'article_id')) {
+            $parts = explode('.', $key);
+            $index = (int)($parts[0] ?? -1);
+            if ($index >= 0 && isset($this->vgs[$index])) {
+                $this->updateArticleData($index);
+                $this->calculateTotals();
+                $this->calculateRemise();
+            }
+        }
+
+        // Changement de quantité
+        if (str_contains($key, 've_quantite')) {
+            $this->calculateTotals();
+            $this->calculateRemise();
+        }
+    }
+
+    
+
+    
 
     public function updateClientBySearch()
     {
@@ -324,8 +367,9 @@ class CreateVenteg extends Component
             return;
         }
 
-        $article = Article::find($this->vgs[$index]['article_id'] ?? 0);
-
+        $article = Article::where('gerer_stock', 1)
+                          ->where('id', $this->vgs[$index]['article_id'] ?? 0)
+                          ->first();
         if ($article) {
             $this->vgs[$index]['quantite_dispo'] = ($article->ar_unite == 1) 
                 ? (int)$article->ar_qte 
@@ -360,19 +404,17 @@ class CreateVenteg extends Component
         }
     }
 
-    // ==================== MÉTHODE REMISE AVEC GESTION DES VIRGULES ====================
+    // ==================== MÉTHODE REMISE ====================
 
     public function calculateRemise()
     {
         if ($this->compteur_remise > 0) {
             if ($this->receiveRemise == '1') {
-                // Gestion des virgules et arrondi à 3 décimales
                 $remiseValue = str_replace(',', '.', $this->remise);
                 $this->remise = round(floatval($remiseValue), 3);
                 $this->mremise = $this->total_vente * $this->remise * 0.01;
                 $this->remise2 = $this->mremise;
             } else {
-                // Gestion des virgules et arrondi à 3 décimales
                 $remise2Value = str_replace(',', '.', $this->remise2);
                 $this->remise2 = round(floatval($remise2Value), 3);
                 $this->mremise = $this->remise2;
@@ -436,43 +478,7 @@ class CreateVenteg extends Component
 
     // ==================== HOOKS LIVEWIRE ====================
 
-    public function updatedVgs($value, $key)
-    {
-        // Déboguer pour voir ce qui est reçu
-        // \Log::info('updatedVgs', ['key' => $key, 'value' => $value]);
-
-        // Recherche par code barre - pour n'importe quelle ligne
-       if (str_contains($key, 'code_barre')) {
-            // Extraire l'index du tableau
-            $parts = explode('.', $key);
-            // La structure est: "1.code_barre" ou "0.code_barre"
-            $index = (int)($parts[0] ?? -1);
-
-            // \Log::info('Recherche pour index: ' . $index . ' avec code: ' . $value);
-
-            if ($index >= 0 && isset($this->vgs[$index])) {
-                $this->searchArticleByCode($index);
-            }
-        }
-
-        // Sélection manuelle d'article
-        if (str_contains($key, 'article_id')) {
-            $parts = explode('.', $key);
-            $index = (int)($parts[0] ?? -1);
-
-            if ($index >= 0 && isset($this->vgs[$index])) {
-                $this->updateArticleData($index);
-                $this->calculateTotals();
-                $this->calculateRemise();
-            }
-        }
-
-        // Changement de quantité
-        if (str_contains($key, 've_quantite')) {
-            $this->calculateTotals();
-            $this->calculateRemise();
-        }
-    }
+    
 
     public function updatedRechercheClient()
     {
@@ -485,21 +491,21 @@ class CreateVenteg extends Component
     {
         $this->count = count($this->vgs);
 
-        // Mettre à jour le client et les autres données
         $this->type_paiement = Methode::find($this->paiement_id);
         $this->client = Client::find($this->client_id);
         $this->updateClientBySearch();
 
-        // Calculer les totaux et mettre à jour les unités
         $this->calculateTotals();
         $this->updateUnits();
         $this->calculateRemise();
 
-        // Récupérer les listes pour les selects
         $unitesList = Unite::all();
         $clientsList = Client::all();
         $methodesList = Methode::where('meth_active', '1')->get();
-        $articlesList = Article::where('ar_qte', '>', '0')->get();
+        
+        $articlesList = Article::where('gerer_stock', 1)
+                                ->where('ar_qte', '>', 0)
+                                ->get();
 
         return view('livewire.create-venteg', compact(
             'unitesList',

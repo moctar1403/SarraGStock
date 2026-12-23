@@ -121,4 +121,8 @@ class FournisseurController extends Controller
     {
         //
     }
+    public function details(Fournisseur $fournisseur)
+    {
+         return view('fournisseurs.details', compact('fournisseur'));
+    }
 }

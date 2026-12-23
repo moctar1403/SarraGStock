@@ -69,8 +69,16 @@
                     <span class="mx-2 text-green-600 number-cell">{!! format_number($paiement_cli) !!}</span>
                 </div>
                 <div class="text-sm font-medium text-gray-900 px-3 py-2 hover:bg-gray-50 rounded transition">
+                    <span class="font-semibold">{{ __('Remboursements clients') }} :</span>
+                    <span class="mx-2 text-red-600 number-cell">{!! format_number($rem_cli) !!}</span>
+                </div>
+                <div class="text-sm font-medium text-gray-900 px-3 py-2 hover:bg-gray-50 rounded transition">
                     <span class="font-semibold">{{ __('Dettes payées pour les fournisseurs') }} :</span>
                     <span class="mx-2 text-red-600 number-cell">{!! format_number($paiement_four) !!}</span>
+                </div>
+                <div class="text-sm font-medium text-gray-900 px-3 py-2 hover:bg-gray-50 rounded transition">
+                    <span class="font-semibold">{{ __('Encaissements fournisseurs') }} :</span>
+                    <span class="mx-2 text-green-600 number-cell">{!! format_number($encaissement_four) !!}</span>
                 </div>
 
                 <hr class="my-2">

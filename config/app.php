@@ -188,5 +188,12 @@ return [
         // 'Example' => App\Facades\Example::class,
         // 'PDF' => Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::class,
     ])->toArray(),
+    
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    */
+    'version' => env('APP_VERSION', '2.2.1'),
 
 ];

@@ -2,7 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Models\Payfournisseur;
+use App\Models\EncaissementFournisseur;
 use App\Models\Fournisseur;
 use App\Models\Methode;
 use App\Models\Operat;
@@ -24,56 +24,57 @@ class ListeEncaissement extends Component
 
     public function delete()
     {
-        $encaissement = Payfournisseur::where('id', '=', $this->deleteId)->first();
+        $encaissement = EncaissementFournisseur::find($this->deleteId);
         
         if (!$encaissement) {
             return redirect()->route('tiers.fournisseurs.encaisse_index')->with('danger', __('Encaissement introuvable.'));
         }
 
+        // 1. Mise à jour du fournisseur (on annule l'encaissement)
         $fournisseur = Fournisseur::find($encaissement->fournisseur_id);
         if ($fournisseur) {
-            $fournisseur->four_situation -= $encaissement->fpay_montant;
+            $fournisseur->four_situation -= $encaissement->enc_montant;
             $fournisseur->save();
         }
 
-        $methode = Methode::find($encaissement->fpay_type_p);
+        // 2. Mise à jour de la méthode de paiement (on retire l'argent)
+        $methode = Methode::find($encaissement->enc_type_p);
         if ($methode) {
-            $methode->meth_solder -= $encaissement->fpay_montant;
-            $methode->meth_soldev -= $encaissement->fpay_montant;
+            $methode->meth_solder -= $encaissement->enc_montant;
             $methode->save();
         }
 
-        $encaissement->delete();
-
+        // 3. Suppression des opérations de trésorerie liées
         $operats = Operat::where('operat_pa_four_id', '=', $encaissement->id)->get();
         foreach ($operats as $value) {
             $value->delete();
         }
+
+        // 4. Suppression de l'encaissement
+        $encaissement->delete();
 
         return redirect()->route('tiers.fournisseurs.encaisse_index')->with('success', __('Encaissement supprimé.'));
     }
 
     public function render()
     {
-        // FILTRE : On n'affiche que les encaissements
-        $query = Payfournisseur::leftJoin('fournisseurs', 'payfournisseurs.fournisseur_id', '=', 'fournisseurs.id')
-                            ->leftJoin('methodes', 'payfournisseurs.fpay_type_p', '=', 'methodes.id')
-                            ->select('fournisseurs.four_nom', 'payfournisseurs.*', 'methodes.meth_nom')
-                            ->where('payfournisseurs.type_operation', 'encaissement'); // <-- LE FILTRE EST ICI
+        // On utilise la nouvelle table via le modèle EncaissementFournisseur
+        $query = EncaissementFournisseur::with(['fournisseur', 'methode']);
 
         if (!empty($this->search)) {
-            $encaissements = $query->where(function($q) {
-                                $q->where('fournisseurs.four_nom', 'like', '%' . $this->search . '%')
-                                  ->orWhere('payfournisseurs.fpay_montant', 'like', '%' . $this->search . '%')
-                                  ->orWhere('methodes.meth_nom', 'like', '%' . $this->search . '%')
-                                  ->orWhere('payfournisseurs.fpay_date', 'like', '%' . $this->search . '%');
-                            })
-                            ->orderByDesc('payfournisseurs.updated_at')
-                            ->paginate(10);
-        } else {
-            $encaissements = $query->orderByDesc('payfournisseurs.updated_at')
-                               ->paginate(10);
+            $query->where(function($q) {
+                $q->whereHas('fournisseur', function($sub) {
+                    $sub->where('four_nom', 'like', '%' . $this->search . '%');
+                })
+                ->orWhere('enc_montant', 'like', '%' . $this->search . '%')
+                ->orWhere('enc_date', 'like', '%' . $this->search . '%')
+                ->orWhereHas('methode', function($sub) {
+                    $sub->where('meth_nom', 'like', '%' . $this->search . '%');
+                });
+            });
         }
+
+        $encaissements = $query->orderByDesc('updated_at')->paginate(10);
 
         return view('livewire.liste-encaissement', compact('encaissements'));
     }

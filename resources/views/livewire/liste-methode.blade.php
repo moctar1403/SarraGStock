@@ -11,14 +11,12 @@
             </div>
             
             {{-- Bouton d'ajout --}}
-            {{-- @can('create methode') --}}
             @include('partials.bouton_ajouter', [
                 'url' => route('methodes.create'),
                 'texte' => __('Ajouter une méthode de paiement'),
                 'couleur' => 'blue',
                 'icone' => true,
             ])
-            {{-- @endcan --}}
         </div>
 
         {{-- Tableau des méthodes de paiement --}}
@@ -65,7 +63,27 @@
                                         
                                         {{-- Actions --}}
                                         <td class="text-sm font-medium text-center whitespace-nowrap">
-                                            <div class="flex justify-center space-x-1 rtl:space-x-reverse">
+                                            <div class="flex justify-center space-x-1 rtl:space-x-reverse items-center">
+                                                
+                                                {{-- Bouton Réinitialiser --}}
+                                                @can('update methode')
+                                                    @if(($item->meth_solder != 0 || $item->meth_soldev != 0) && stripos($item->meth_nom, 'crédit') === false && stripos($item->meth_nom, 'credit') === false)
+                                                        <button type="button"
+                                                                x-data
+                                                                @click="$dispatch('open-reset-modal', {
+                                                                    message: '{{ __('Voulez-vous vraiment réinitialiser les soldes de :name ?', ['name' => $item->meth_nom]) }}',
+                                                                    url: '{{ route('methodes.reset', $item->id) }}'
+                                                                })"
+                                                                class="bg-orange-500 hover:bg-orange-600 text-white px-2 py-1 rounded text-xs font-bold transition"
+                                                                title="{{ __('Réinitialiser les soldes') }}">
+                                                            <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                                            </svg>
+                                                        </button>
+                                                    @endif
+                                                @endcan
+
+                                                {{-- Bouton Modifier --}}
                                                 @can('update methode')
                                                 @if (($item->id)>2)
                                                     @include('partials.boutton_modifier', [
@@ -74,6 +92,7 @@
                                                 @endif
                                                 @endcan
                                                 
+                                                {{-- Bouton Supprimer --}}
                                                 @can('delete methodes')
                                                     @if (($item->id)>5)
                                                         @include('partials.boutton_supprimer')
@@ -105,6 +124,7 @@
         </div>
     </div>
     
-    {{-- Modal de confirmation --}}
+    {{-- Modaux --}}
     @include('partials.confirm-delete-modal')
+    @include('partials.confirm-reset-modal')
 </div>
